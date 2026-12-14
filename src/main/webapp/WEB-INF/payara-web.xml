@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE payara-web-app PUBLIC "-//Payara.fish//DTD Payara Server 4 Servlet 3.0//EN"
+        "https://raw.githubusercontent.com/payara/Payara-Documentation/main6/docs/modules/ROOT/pages/Appendix/Schemas/payara-web-app_4.dtd">
+<payara-web-app error-url="">
+
+    <context-root>/tictactoe-ws</context-root>
+
+    <class-loader delegate="false"/>
+
+    <property name="default-role-mapping" value="true"/>
+
+</payara-web-app>
