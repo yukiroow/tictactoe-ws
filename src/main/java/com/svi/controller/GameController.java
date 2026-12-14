@@ -11,14 +11,6 @@ import java.util.UUID;
 @Path("/v1/games")
 @ApplicationScoped
 public class GameController {
-
-    @GET
-    @Produces(MediaType.APPLICATION_JSON)
-    public Response getGames() {
-        // TODO: Implement
-        return Response.ok().build();
-    }
-
     @GET
     @Path("{gameId}")
     @Produces(MediaType.APPLICATION_JSON)
