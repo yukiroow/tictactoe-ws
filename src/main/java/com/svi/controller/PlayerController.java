@@ -19,11 +19,14 @@ import java.util.UUID;
 @Path("/v1/players")
 @ApplicationScoped
 public class PlayerController {
-    @Inject
-    private PlayerService playerService;
+    private final PlayerService playerService;
+    private final GameService gameService;
 
     @Inject
-    private GameService gameService;
+    public PlayerController(PlayerService playerService, GameService gameService) {
+        this.playerService = playerService;
+        this.gameService = gameService;
+    }
 
     @GET
     @Produces(MediaType.APPLICATION_JSON)

@@ -13,6 +13,7 @@ import com.svi.model.Player;
 import com.svi.repository.GameRepository;
 
 import javax.enterprise.context.ApplicationScoped;
+import javax.inject.Singleton;
 import javax.inject.Inject;
 import java.io.BufferedReader;
 import java.io.BufferedWriter;
@@ -28,8 +29,12 @@ import java.util.UUID;
 
 @ApplicationScoped
 public class GameRepositoryImpl implements GameRepository {
+    private final AppConfig appConfig;
+
     @Inject
-    private AppConfig appConfig;
+    public GameRepositoryImpl(AppConfig appConfig) {
+        this.appConfig = appConfig;
+    }
 
     @Override
     public Game getGame(UUID gameId) {

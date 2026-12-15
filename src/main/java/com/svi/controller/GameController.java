@@ -27,8 +27,12 @@ import java.util.UUID;
 @Path("/v1/games")
 @ApplicationScoped
 public class GameController {
+    private final GameService gameService;
+
     @Inject
-    private GameService gameService;
+    public GameController(GameService gameService) {
+        this.gameService = gameService;
+    }
 
     @GET
     @Path("{gameId}")

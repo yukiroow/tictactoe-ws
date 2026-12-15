@@ -16,6 +16,7 @@ import com.svi.repository.PlayerRepository;
 import com.svi.service.GameService;
 
 import javax.enterprise.context.ApplicationScoped;
+import javax.inject.Singleton;
 import javax.inject.Inject;
 import java.util.ArrayList;
 import java.util.List;
@@ -23,11 +24,14 @@ import java.util.UUID;
 
 @ApplicationScoped
 public class GameServiceImpl implements GameService {
-    @Inject
-    private GameRepository gameRepository;
+    private final GameRepository gameRepository;
+    private final PlayerRepository playerRepository;
 
     @Inject
-    private PlayerRepository playerRepository;
+    public GameServiceImpl(GameRepository gameRepository, PlayerRepository playerRepository) {
+        this.gameRepository = gameRepository;
+        this.playerRepository = playerRepository;
+    }
 
     @Override
     public GameResponse getGame(UUID gameId) {

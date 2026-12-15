@@ -8,14 +8,19 @@ import com.svi.repository.PlayerRepository;
 import com.svi.service.PlayerService;
 
 import javax.enterprise.context.ApplicationScoped;
+import javax.inject.Singleton;
 import javax.inject.Inject;
 import java.util.ArrayList;
 import java.util.List;
 
 @ApplicationScoped
 public class PlayerServiceImpl implements PlayerService {
+    private final PlayerRepository playerRepository;
+
     @Inject
-    private PlayerRepository playerRepository;
+    public PlayerServiceImpl(PlayerRepository playerRepository) {
+        this.playerRepository = playerRepository;
+    }
 
     @Override
     public AllPlayersResponse getPlayers() {

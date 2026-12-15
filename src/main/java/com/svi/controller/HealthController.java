@@ -15,8 +15,12 @@ import javax.ws.rs.core.Response;
 @Path("/v1/health")
 @ApplicationScoped
 public class HealthController {
+    private final HealthService healthService;
+
     @Inject
-    private HealthService healthService;
+    public HealthController(HealthService healthService) {
+        this.healthService = healthService;
+    }
 
     @GET
     @Produces(MediaType.APPLICATION_JSON)

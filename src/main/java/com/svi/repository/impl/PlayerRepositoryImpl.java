@@ -9,6 +9,7 @@ import com.svi.model.Player;
 import com.svi.repository.PlayerRepository;
 
 import javax.enterprise.context.ApplicationScoped;
+import javax.inject.Singleton;
 import javax.inject.Inject;
 import java.io.BufferedReader;
 import java.io.BufferedWriter;
@@ -24,8 +25,12 @@ import java.util.stream.Stream;
 
 @ApplicationScoped
 public class PlayerRepositoryImpl implements PlayerRepository {
+    private final AppConfig appConfig;
+
     @Inject
-    private AppConfig appConfig;
+    public PlayerRepositoryImpl(AppConfig appConfig) {
+        this.appConfig = appConfig;
+    }
 
     @Override
     public List<Player> getPlayers() {
