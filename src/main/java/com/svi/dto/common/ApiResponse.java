@@ -2,11 +2,14 @@ package com.svi.dto.common;
 
 public class ApiResponse<T> {
     private T data;
-    private Metadata metadata;
+    private String message;
 
-    public ApiResponse(T data, Metadata metadata) {
+    public ApiResponse() {
+    }
+
+    public ApiResponse(T data, String message) {
         this.data = data;
-        this.metadata = metadata;
+        this.message = message;
     }
 
     public T getData() {
@@ -17,11 +20,11 @@ public class ApiResponse<T> {
         this.data = data;
     }
 
-    public Metadata getMetadata() {
-        return metadata;
+    public String getMessage() {
+        return message;
     }
 
-    public void setMetadata(Metadata metadata) {
-        this.metadata = metadata;
+    public void setMessage(String message) {
+        this.message = message;
     }
 }

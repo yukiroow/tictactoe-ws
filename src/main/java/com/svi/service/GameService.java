@@ -2,6 +2,7 @@ package com.svi.service;
 
 import com.svi.dto.response.GameResponse;
 import com.svi.dto.response.PlayerGamesResponse;
+import com.svi.dto.response.SaveMoveResponse;
 import com.svi.model.Move;
 import com.svi.model.Player;
 
@@ -12,5 +13,5 @@ public interface GameService {
 
     PlayerGamesResponse getPlayerGames(UUID playerId);
 
-    boolean saveMove(UUID gameId, Player player, Move move);
+    SaveMoveResponse saveMove(UUID gameId, Player player, Move move);
 }
