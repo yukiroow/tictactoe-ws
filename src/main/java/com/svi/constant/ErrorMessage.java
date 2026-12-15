@@ -14,6 +14,7 @@ public final class ErrorMessage {
     public static final String PLAYER_RECORD_NOT_FOUND = "Player record not found: %s";
     public static final String PLAYER_RECORD_READ_FAILED = "Could not read player record: %s";
     public static final String PLAYER_RECORD_WRITE_FAILED = "Could not write player record: %s";
+    public static final String RECORDS_DIRECTORY_READ_FAILED = "Could not read records directory: %s";
     public static final String INVALID_PLAYER_RECORD = "Invalid player record";
 
     private ErrorMessage() {

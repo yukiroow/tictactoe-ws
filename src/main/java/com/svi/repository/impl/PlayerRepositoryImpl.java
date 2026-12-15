@@ -19,6 +19,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.UUID;
+import java.util.stream.Stream;
 
 @ApplicationScoped
 public class PlayerRepositoryImpl implements PlayerRepository {
@@ -26,7 +27,22 @@ public class PlayerRepositoryImpl implements PlayerRepository {
 
     @Override
     public List<Player> getPlayers() {
-        return null;
+        List<Player> players = new ArrayList<>();
+        if (!Files.exists(RECORDS_PATH)) {
+            return players;
+        }
+
+        try (Stream<Path> files = Files.list(RECORDS_PATH)) {
+            files.forEach(file -> {
+                Player player = toPlayer(file);
+                if (player != null) {
+                    players.add(player);
+                }
+            });
+        } catch (IOException e) {
+            throw new RecordReadException(String.format(ErrorMessage.RECORDS_DIRECTORY_READ_FAILED, RECORDS_PATH), e);
+        }
+        return players;
     }
 
     @Override
@@ -80,5 +96,42 @@ public class PlayerRepositoryImpl implements PlayerRepository {
         } catch (IOException e) {
             throw new RecordWriteException(String.format(ErrorMessage.PLAYER_RECORD_WRITE_FAILED, filePath), e);
         }
+    }
+
+    private Player toPlayer(Path file) {
+        String fileName = file.getFileName().toString();
+        if (!fileName.endsWith(".txt")) {
+            return null;
+        }
+
+        UUID playerId;
+        try {
+            playerId = UUID.fromString(fileName.substring(0, fileName.length() - 4));
+        } catch (IllegalArgumentException e) {
+            return null;
+        }
+
+        boolean hasGame = false;
+        try (BufferedReader reader = Files.newBufferedReader(file)) {
+            String line;
+            while ((line = reader.readLine()) != null) {
+                String value = line.trim();
+                if (value.isEmpty()) {
+                    continue;
+                }
+                if (value.contains(",")) {
+                    return null;
+                }
+                try {
+                    UUID.fromString(value);
+                } catch (IllegalArgumentException e) {
+                    return null;
+                }
+                hasGame = true;
+            }
+        } catch (IOException e) {
+            throw new RecordReadException(String.format(ErrorMessage.PLAYER_RECORD_READ_FAILED, file), e);
+        }
+        return hasGame ? new Player(playerId) : null;
     }
 }
