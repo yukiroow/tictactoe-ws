@@ -2,6 +2,7 @@ package com.svi.service.impl;
 
 import com.svi.constant.DateTimeFormat;
 import com.svi.constant.ErrorMessage;
+import com.svi.constant.SuccessMessage;
 import com.svi.dto.item.MoveItem;
 import com.svi.dto.item.PlayerGameItem;
 import com.svi.dto.response.GameResponse;
@@ -22,9 +23,6 @@ import java.util.UUID;
 
 @ApplicationScoped
 public class GameServiceImpl implements GameService {
-    private static final String RECORDS_FOUND = "Records found.";
-    private static final String RECORD_SAVED = "Record saved.";
-
     @Inject
     private GameRepository gameRepository;
 
@@ -43,7 +41,7 @@ public class GameServiceImpl implements GameService {
                     move.getMoveLocation(),
                     move.getDateSave().format(DateTimeFormat.RECORD_FORMATTER)));
         }
-        return new GameResponse(moves, RECORDS_FOUND);
+        return new GameResponse(moves, SuccessMessage.RECORDS_FOUND);
     }
 
     @Override
@@ -52,7 +50,7 @@ public class GameServiceImpl implements GameService {
         for (UUID gameId : playerRepository.getPlayerGames(playerId)) {
             games.add(new PlayerGameItem(gameId.toString()));
         }
-        return new PlayerGamesResponse(games, RECORDS_FOUND);
+        return new PlayerGamesResponse(games, SuccessMessage.RECORDS_FOUND);
     }
 
     @Override
@@ -60,7 +58,7 @@ public class GameServiceImpl implements GameService {
         boolean gameSaved = gameRepository.saveGameMove(gameId, player, move);
         boolean playerSaved = playerRepository.savePlayerGame(player.getPlayerId(), gameId);
         return new SaveMoveResponse(gameSaved && playerSaved
-                ? RECORD_SAVED
+                ? SuccessMessage.RECORD_SAVED
                 : ErrorMessage.RECORD_COULD_NOT_BE_SAVED);
     }
 }
