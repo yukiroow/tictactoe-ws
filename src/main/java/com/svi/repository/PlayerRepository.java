@@ -1,10 +1,12 @@
 package com.svi.repository;
 
-import com.svi.dto.response.AllPlayersResponse;
 import com.svi.model.Player;
 
 import java.util.List;
+import java.util.UUID;
 
 public interface PlayerRepository {
     List<Player> getPlayers();
+
+    List<UUID> getPlayerGames(UUID playerId);
 }

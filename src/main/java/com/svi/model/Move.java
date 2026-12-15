@@ -2,17 +2,27 @@ package com.svi.model;
 
 import com.svi.enums.MoveSymbol;
 
-import java.time.Instant;
+import java.time.LocalDateTime;
 
 public class Move {
+    private Player player;
     private MoveSymbol symbol;
     private int moveLocation;
-    private Instant dateSave;
+    private LocalDateTime dateSave;
 
-    public Move(MoveSymbol symbol, int moveLocation, Instant dateSave) {
+    public Move(Player player, MoveSymbol symbol, int moveLocation, LocalDateTime dateSave) {
+        this.player = player;
         this.symbol = symbol;
         this.moveLocation = moveLocation;
         this.dateSave = dateSave;
+    }
+
+    public Player getPlayer() {
+        return player;
+    }
+
+    public void setPlayer(Player player) {
+        this.player = player;
     }
 
     public MoveSymbol getSymbol() {
@@ -31,11 +41,11 @@ public class Move {
         this.moveLocation = moveLocation;
     }
 
-    public Instant getDateSave() {
+    public LocalDateTime getDateSave() {
         return dateSave;
     }
 
-    public void setDateSave(Instant dateSave) {
+    public void setDateSave(LocalDateTime dateSave) {
         this.dateSave = dateSave;
     }
 }

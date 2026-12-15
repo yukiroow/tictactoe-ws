@@ -1,19 +1,80 @@
 package com.svi.repository.impl;
 
+import com.svi.constant.ErrorMessage;
+import com.svi.enums.MoveSymbol;
+import com.svi.exceptions.RecordNotFoundException;
+import com.svi.exceptions.RecordReadException;
 import com.svi.model.Game;
+import com.svi.model.Move;
+import com.svi.model.Player;
 import com.svi.repository.GameRepository;
 
+import javax.enterprise.context.ApplicationScoped;
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
+@ApplicationScoped
 public class GameRepositoryImpl implements GameRepository {
+    private static final Path RECORDS_PATH = Paths.get("records");
+    private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+
     @Override
     public Game getGame(UUID gameId) {
-        return null;
+        Path filePath = RECORDS_PATH.resolve(gameId.toString() + ".txt");
+
+        if (!Files.exists(filePath)) {
+            throw new RecordNotFoundException(String.format(ErrorMessage.GAME_RECORD_NOT_FOUND, filePath));
+        }
+
+        List<Move> moves = new ArrayList<>();
+
+        try (BufferedReader fileReader = Files.newBufferedReader(filePath, StandardCharsets.UTF_8)) {
+            String line;
+            while ((line = fileReader.readLine()) != null) {
+                moves.add(parseRawMove(gameId, line));
+            }
+        } catch (IOException e) {
+            throw new RecordReadException(String.format(ErrorMessage.GAME_RECORD_READ_FAILED, filePath), e);
+        }
+
+        return new Game(gameId, moves);
     }
 
     @Override
-    public List<Game> getPlayerGames(UUID playerId) {
-        return null;
+    public boolean saveGameMove(UUID gameId, Player player, Move gameMove) {
+        return false;
+    }
+
+    private Move parseRawMove(UUID gameId, String rawGame) {
+        String[] fields = rawGame.split(",", -1);
+        if (fields.length != 5) {
+            throw new RecordReadException(String.format(ErrorMessage.INVALID_FIELD_COUNT, fields.length));
+        }
+
+        try {
+            UUID lineGameId = UUID.fromString(fields[0].trim());
+            if (!lineGameId.equals(gameId)) {
+                throw new RecordReadException(String.format(ErrorMessage.GAME_ID_MISMATCH, fields[0].trim()));
+            }
+
+            UUID playerId = UUID.fromString(fields[1].trim());
+            MoveSymbol symbol = MoveSymbol.valueOf(fields[2].trim());
+            int location = Integer.parseInt(fields[3].trim());
+            LocalDateTime dateSave = LocalDateTime.parse(fields[4].trim(), DATE_FORMATTER);
+
+            return new Move(new Player(playerId), symbol, location, dateSave);
+        } catch (IllegalArgumentException | DateTimeParseException e) {
+            throw new RecordReadException(String.format(ErrorMessage.INVALID_MOVE_RECORD, rawGame), e);
+        }
     }
 }
