@@ -54,7 +54,7 @@ public class GameController {
     @Path("/save")
     @Consumes(MediaType.APPLICATION_JSON)
     @Produces(MediaType.APPLICATION_JSON)
-    public Response saveGame(SaveMoveRequest request) {
+    public Response saveGameMove(SaveMoveRequest request) {
         if (!isValid(request)) {
             return Response.status(Response.Status.BAD_REQUEST)
                     .entity(new ErrorResponse(ErrorMessage.RECORD_COULD_NOT_BE_SAVED))
