@@ -1,0 +1,155 @@
+{
+  "info": {
+    "name": "Tic Tac Toe WS",
+    "description": "All HTTP endpoints deployed on Payara5. Base path is /tictactoe-ws/api (context root + @ApplicationPath) followed by each controller's /v1 route. Frontend-generated UUIDs are expected for gameId/playerId when saving moves.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080/tictactoe-ws/api/v1" },
+    { "key": "gameId", "value": "e35f5f93-51f7-4854-af72-fccc6f13bb55" },
+    { "key": "playerId", "value": "5a1c2f0e-8b7d-4c3a-9e6f-2d4b8a7c1e90" },
+    { "key": "newGameId", "value": "aaaa1111-1111-1111-1111-111111111111" },
+    { "key": "newPlayerId", "value": "bbbb2222-2222-2222-2222-222222222222" }
+  ],
+  "item": [
+    {
+      "name": "Players",
+      "item": [
+        {
+          "name": "Get all players",
+          "description": "GET /v1/players (PlayerController.getPlayers). 200: {\"data\":[{\"playerId\":\"...\"}],\"message\":\"Records found.\"} 500: {\"message\":\"The server ran into an unexpected exception.\"}",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": "{{baseUrl}}/players"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Message is Records found.', function () { pm.expect(pm.response.json().message).to.eql('Records found.'); });",
+                  "pm.test('data is an array', function () { pm.expect(pm.response.json().data).to.be.an('array'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get player games",
+          "description": "GET /v1/players/{playerId}/games (PlayerController.getPlayerGames -> GameService). 200: {\"data\":[{\"gameId\":\"...\"}],\"message\":\"Records found.\"} 404: {\"message\":\"Record not found.\"} 500: {\"message\":\"The server ran into an unexpected exception.\"}",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{baseUrl}}/players/{{playerId}}/games",
+              "host": ["{{baseUrl}}"],
+              "path": ["players", "{{playerId}}", "games"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Message is Records found.', function () { pm.expect(pm.response.json().message).to.eql('Records found.'); });",
+                  "pm.test('data is an array', function () { pm.expect(pm.response.json().data).to.be.an('array'); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Games",
+      "item": [
+        {
+          "name": "Get game details",
+          "description": "GET /v1/games/{gameId} (GameController.getGame). 200: {\"data\":[{\"gameId\":\"...\",\"playerId\":\"...\",\"symbol\":\"X\",\"location\":4,\"dateSave\":\"2021-11-11 01:00:00\"}],\"message\":\"Records found.\"} 404: {\"message\":\"Record not found.\"} 500: {\"message\":\"The server ran into an unexpected exception.\"}",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{baseUrl}}/games/{{gameId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["games", "{{gameId}}"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Message is Records found.', function () { pm.expect(pm.response.json().message).to.eql('Records found.'); });",
+                  "pm.test('data is an array', function () { pm.expect(pm.response.json().data).to.be.an('array'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Save move",
+          "description": "POST /v1/games/save (GameController.saveGame). Appends one move to <gameId>.txt and registers the game once in <playerId>.txt. 200: {\"message\":\"Record saved.\"} 400: {\"message\":\"Record could not be saved.\"} 500: {\"message\":\"The server ran into an unexpected exception.\"} dateSave format: yyyy-MM-dd HH:mm:ss.",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"gameId\": \"{{newGameId}}\",\n  \"playerId\": \"{{newPlayerId}}\",\n  \"symbol\": \"X\",\n  \"location\": 4,\n  \"dateSave\": \"2021-11-11 01:00:00\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/games/save"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Message is Record saved.', function () { pm.expect(pm.response.json().message).to.eql('Record saved.'); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "Health check",
+          "description": "GET /v1/health (HealthController.getHealth -> HealthService). 200: {\"message\":\"OK\"} 500: {\"message\":\"The server ran into an unexpected exception.\"}",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": "{{baseUrl}}/health"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Message is OK.', function () { pm.expect(pm.response.json().message).to.eql('OK'); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
