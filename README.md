@@ -2,6 +2,7 @@
 
 This repository contains my JAX RS Java EE 8 REST API implementation for the Webservices training module.
 
+
 ## Getting Started
 
 1. Clone Repository
@@ -18,3 +19,7 @@ mvn clean package
 asadmin deploy target/tictactoe-ws-1.0.0.war
 ```
 > Make sure your Payara5 instance is running `asadmin start-domain`
+
+## Original Project Specifications
+
+The full specification for this project is maintained in [project.md](project.md).
