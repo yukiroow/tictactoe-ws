@@ -1,10 +1,28 @@
 package com.svi.dto.request;
 
+import javax.validation.constraints.NotNull;
+import javax.validation.constraints.Pattern;
+
 public class SaveMoveRequest {
+    private static final String UUID_PATTERN =
+            "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$";
+
+    @NotNull
+    @Pattern(regexp = UUID_PATTERN)
     private String gameId;
+
+    @NotNull
+    @Pattern(regexp = UUID_PATTERN)
     private String playerId;
+
+    @NotNull
+    @Pattern(regexp = "[XO]")
     private String symbol;
+
     private int location;
+
+    @NotNull
+    @Pattern(regexp = "\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}:\\d{2}")
     private String dateSave;
 
     public SaveMoveRequest() {

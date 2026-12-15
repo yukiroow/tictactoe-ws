@@ -10,8 +10,9 @@ import com.svi.model.Move;
 import com.svi.model.Player;
 import com.svi.service.GameService;
 
-import javax.enterprise.context.ApplicationScoped;
 import javax.inject.Inject;
+import javax.validation.Valid;
+import javax.validation.constraints.NotNull;
 import javax.ws.rs.Consumes;
 import javax.ws.rs.GET;
 import javax.ws.rs.POST;
@@ -54,13 +55,7 @@ public class GameController {
     @Path("/save")
     @Consumes(MediaType.APPLICATION_JSON)
     @Produces(MediaType.APPLICATION_JSON)
-    public Response saveGameMove(SaveMoveRequest request) {
-        if (!isValid(request)) {
-            return Response.status(Response.Status.BAD_REQUEST)
-                    .entity(new ErrorResponse(ErrorMessage.RECORD_COULD_NOT_BE_SAVED))
-                    .build();
-        }
-
+    public Response saveGameMove(@NotNull @Valid SaveMoveRequest request) {
         try {
             UUID gameId = UUID.fromString(request.getGameId());
             Player player = new Player(UUID.fromString(request.getPlayerId()));
@@ -77,13 +72,5 @@ public class GameController {
                     .entity(new ErrorResponse(ErrorMessage.UNEXPECTED_EXCEPTION))
                     .build();
         }
-    }
-
-    private boolean isValid(SaveMoveRequest request) {
-        return request != null
-                && request.getGameId() != null
-                && request.getPlayerId() != null
-                && request.getSymbol() != null
-                && request.getDateSave() != null;
     }
 }
