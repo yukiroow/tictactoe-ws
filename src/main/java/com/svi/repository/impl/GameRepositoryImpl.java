@@ -1,5 +1,7 @@
 package com.svi.repository.impl;
 
+import com.svi.config.AppConfig;
+import com.svi.constant.DateTimeFormat;
 import com.svi.constant.ErrorMessage;
 import com.svi.enums.MoveSymbol;
 import com.svi.exceptions.RecordNotFoundException;
@@ -11,15 +13,14 @@ import com.svi.model.Player;
 import com.svi.repository.GameRepository;
 
 import javax.enterprise.context.ApplicationScoped;
+import javax.inject.Inject;
 import java.io.BufferedReader;
 import java.io.BufferedWriter;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.nio.file.StandardOpenOption;
 import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.List;
@@ -27,17 +28,17 @@ import java.util.UUID;
 
 @ApplicationScoped
 public class GameRepositoryImpl implements GameRepository {
-    private static final Path RECORDS_PATH = Paths.get("records");
-    private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+    @Inject
+    private AppConfig appConfig;
 
     @Override
     public Game getGame(UUID gameId) {
-        Path filePath = RECORDS_PATH.resolve(gameId.toString() + ".txt");
+        Path filePath = appConfig.getRecordsPath().resolve(gameId.toString() + AppConfig.FILE_EXTENSION);
 
         try {
-            ensureRecordsDirectory();
+            appConfig.ensureRecordsDirectory();
         } catch (IOException e) {
-            throw new RecordReadException(String.format(ErrorMessage.RECORDS_DIRECTORY_CREATE_FAILED, RECORDS_PATH), e);
+            throw new RecordReadException(String.format(ErrorMessage.RECORDS_DIRECTORY_CREATE_FAILED, appConfig.getRecordsPath()), e);
         }
 
         if (!Files.exists(filePath)) {
@@ -60,11 +61,11 @@ public class GameRepositoryImpl implements GameRepository {
 
     @Override
     public boolean saveGameMove(UUID gameId, Player player, Move gameMove) {
-        Path filePath = RECORDS_PATH.resolve(gameId.toString() + ".txt");
-        String record = String.join(",", gameId.toString(), player.getPlayerId().toString(), gameMove.getSymbol().toString(), String.valueOf(gameMove.getMoveLocation()), gameMove.getDateSave().format(DATE_FORMATTER));
+        Path filePath = appConfig.getRecordsPath().resolve(gameId.toString() + AppConfig.FILE_EXTENSION);
+        String record = String.join(",", gameId.toString(), player.getPlayerId().toString(), gameMove.getSymbol().toString(), String.valueOf(gameMove.getMoveLocation()), gameMove.getDateSave().format(DateTimeFormat.RECORD_FORMATTER));
 
         try {
-            ensureRecordsDirectory();
+            appConfig.ensureRecordsDirectory();
             if (Files.notExists(filePath)) {
                 Files.createFile(filePath);
             }
@@ -77,10 +78,6 @@ public class GameRepositoryImpl implements GameRepository {
         } catch (IOException e) {
             throw new RecordWriteException(String.format(ErrorMessage.GAME_RECORD_WRITE_FAILED, filePath), e);
         }
-    }
-
-    private void ensureRecordsDirectory() throws IOException {
-        Files.createDirectories(RECORDS_PATH);
     }
 
     private Move parseRawMove(UUID gameId, String rawGame) {
@@ -98,7 +95,7 @@ public class GameRepositoryImpl implements GameRepository {
             UUID playerId = UUID.fromString(fields[1].trim());
             MoveSymbol symbol = MoveSymbol.valueOf(fields[2].trim());
             int location = Integer.parseInt(fields[3].trim());
-            LocalDateTime dateSave = LocalDateTime.parse(fields[4].trim(), DATE_FORMATTER);
+            LocalDateTime dateSave = LocalDateTime.parse(fields[4].trim(), DateTimeFormat.RECORD_FORMATTER);
 
             return new Move(new Player(playerId), symbol, location, dateSave);
         } catch (IllegalArgumentException | DateTimeParseException e) {

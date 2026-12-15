@@ -1,5 +1,6 @@
 package com.svi.controller;
 
+import com.svi.constant.DateTimeFormat;
 import com.svi.constant.ErrorMessage;
 import com.svi.dto.request.SaveMoveRequest;
 import com.svi.dto.response.ErrorResponse;
@@ -20,16 +21,12 @@ import javax.ws.rs.Produces;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
 import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.util.UUID;
 
 @Path("/v1/games")
 @ApplicationScoped
 public class GameController {
-    private static final DateTimeFormatter DATE_FORMATTER =
-            DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
-
     @Inject
     private GameService gameService;
 
@@ -65,7 +62,7 @@ public class GameController {
             UUID gameId = UUID.fromString(request.getGameId());
             Player player = new Player(UUID.fromString(request.getPlayerId()));
             MoveSymbol symbol = MoveSymbol.valueOf(request.getSymbol());
-            LocalDateTime dateSave = LocalDateTime.parse(request.getDateSave(), DATE_FORMATTER);
+            LocalDateTime dateSave = LocalDateTime.parse(request.getDateSave(), DateTimeFormat.RECORD_FORMATTER);
             Move move = new Move(player, symbol, request.getLocation(), dateSave);
             return Response.ok(gameService.saveMove(gameId, player, move)).build();
         } catch (IllegalArgumentException | DateTimeParseException e) {

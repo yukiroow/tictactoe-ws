@@ -1,5 +1,6 @@
 package com.svi.repository.impl;
 
+import com.svi.config.AppConfig;
 import com.svi.constant.ErrorMessage;
 import com.svi.exceptions.RecordNotFoundException;
 import com.svi.exceptions.RecordReadException;
@@ -8,12 +9,12 @@ import com.svi.model.Player;
 import com.svi.repository.PlayerRepository;
 
 import javax.enterprise.context.ApplicationScoped;
+import javax.inject.Inject;
 import java.io.BufferedReader;
 import java.io.BufferedWriter;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.nio.file.StandardOpenOption;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -23,19 +24,20 @@ import java.util.stream.Stream;
 
 @ApplicationScoped
 public class PlayerRepositoryImpl implements PlayerRepository {
-    private static final Path RECORDS_PATH = Paths.get("records");
+    @Inject
+    private AppConfig appConfig;
 
     @Override
     public List<Player> getPlayers() {
         List<Player> players = new ArrayList<>();
 
         try {
-            ensureRecordsDirectory();
+            appConfig.ensureRecordsDirectory();
         } catch (IOException e) {
-            throw new RecordReadException(String.format(ErrorMessage.RECORDS_DIRECTORY_CREATE_FAILED, RECORDS_PATH), e);
+            throw new RecordReadException(String.format(ErrorMessage.RECORDS_DIRECTORY_CREATE_FAILED, appConfig.getRecordsPath()), e);
         }
 
-        try (Stream<Path> files = Files.list(RECORDS_PATH)) {
+        try (Stream<Path> files = Files.list(appConfig.getRecordsPath())) {
             files.forEach(file -> {
                 Player player = toPlayer(file);
                 if (player != null) {
@@ -43,19 +45,19 @@ public class PlayerRepositoryImpl implements PlayerRepository {
                 }
             });
         } catch (IOException e) {
-            throw new RecordReadException(String.format(ErrorMessage.RECORDS_DIRECTORY_READ_FAILED, RECORDS_PATH), e);
+            throw new RecordReadException(String.format(ErrorMessage.RECORDS_DIRECTORY_READ_FAILED, appConfig.getRecordsPath()), e);
         }
         return players;
     }
 
     @Override
     public List<UUID> getPlayerGames(UUID playerId) {
-        Path filePath = RECORDS_PATH.resolve(playerId.toString() + ".txt");
+        Path filePath = appConfig.getRecordsPath().resolve(playerId.toString() + AppConfig.FILE_EXTENSION);
 
         try {
-            ensureRecordsDirectory();
+            appConfig.ensureRecordsDirectory();
         } catch (IOException e) {
-            throw new RecordReadException(String.format(ErrorMessage.RECORDS_DIRECTORY_CREATE_FAILED, RECORDS_PATH), e);
+            throw new RecordReadException(String.format(ErrorMessage.RECORDS_DIRECTORY_CREATE_FAILED, appConfig.getRecordsPath()), e);
         }
 
         if (!Files.exists(filePath)) {
@@ -82,7 +84,7 @@ public class PlayerRepositoryImpl implements PlayerRepository {
 
     @Override
     public boolean savePlayerGame(UUID playerId, UUID gameId) {
-        Path filePath = RECORDS_PATH.resolve(playerId.toString() + ".txt");
+        Path filePath = appConfig.getRecordsPath().resolve(playerId.toString() + AppConfig.FILE_EXTENSION);
 
         List<UUID> existingGames;
         try {
@@ -96,7 +98,7 @@ public class PlayerRepositoryImpl implements PlayerRepository {
         }
 
         try {
-            ensureRecordsDirectory();
+            appConfig.ensureRecordsDirectory();
             try (BufferedWriter writer = Files.newBufferedWriter(filePath, StandardOpenOption.CREATE, StandardOpenOption.APPEND)) {
                 writer.write(gameId.toString());
                 writer.newLine();
@@ -107,19 +109,15 @@ public class PlayerRepositoryImpl implements PlayerRepository {
         }
     }
 
-    private void ensureRecordsDirectory() throws IOException {
-        Files.createDirectories(RECORDS_PATH);
-    }
-
     private Player toPlayer(Path file) {
         String fileName = file.getFileName().toString();
-        if (!fileName.endsWith(".txt")) {
+        if (!fileName.endsWith(AppConfig.FILE_EXTENSION)) {
             return null;
         }
 
         UUID playerId;
         try {
-            playerId = UUID.fromString(fileName.substring(0, fileName.length() - 4));
+            playerId = UUID.fromString(fileName.substring(0, fileName.length() - AppConfig.FILE_EXTENSION.length()));
         } catch (IllegalArgumentException e) {
             return null;
         }

@@ -1,8 +1,5 @@
 package com.svi.exceptions;
 
-/**
- * Thrown when a record file cannot be written.
- */
 public class RecordWriteException extends RuntimeException {
     private static final long serialVersionUID = 1L;
 

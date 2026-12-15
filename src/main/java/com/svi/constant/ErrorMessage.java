@@ -1,8 +1,5 @@
 package com.svi.constant;
 
-/**
- * Error messages returned by the application
- */
 public final class ErrorMessage {
     public static final String GAME_RECORD_NOT_FOUND = "Game record not found: %s";
     public static final String GAME_RECORD_READ_FAILED = "Could not read game record: %s";

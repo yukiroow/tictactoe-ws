@@ -1,5 +1,6 @@
 package com.svi.service.impl;
 
+import com.svi.constant.DateTimeFormat;
 import com.svi.constant.ErrorMessage;
 import com.svi.dto.item.MoveItem;
 import com.svi.dto.item.PlayerGameItem;
@@ -15,15 +16,12 @@ import com.svi.service.GameService;
 
 import javax.enterprise.context.ApplicationScoped;
 import javax.inject.Inject;
-import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
 @ApplicationScoped
 public class GameServiceImpl implements GameService {
-    private static final DateTimeFormatter DATE_FORMATTER =
-            DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
     private static final String RECORDS_FOUND = "Records found.";
     private static final String RECORD_SAVED = "Record saved.";
 
@@ -43,7 +41,7 @@ public class GameServiceImpl implements GameService {
                     move.getPlayer().getPlayerId().toString(),
                     move.getSymbol().name(),
                     move.getMoveLocation(),
-                    move.getDateSave().format(DATE_FORMATTER)));
+                    move.getDateSave().format(DateTimeFormat.RECORD_FORMATTER)));
         }
         return new GameResponse(moves, RECORDS_FOUND);
     }
