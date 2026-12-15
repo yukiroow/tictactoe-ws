@@ -1,12 +1,12 @@
-package com.svi.dto.response;
+package com.svi.dto.item;
 
-public class PlayerResponse {
+public class PlayerItem {
     private String playerId;
 
-    public PlayerResponse() {
+    public PlayerItem() {
     }
 
-    public PlayerResponse(String playerId) {
+    public PlayerItem(String playerId) {
         this.playerId = playerId;
     }
 

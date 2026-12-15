@@ -1,7 +1,7 @@
 package com.svi.service.impl;
 
 import com.svi.dto.response.AllPlayersResponse;
-import com.svi.dto.response.PlayerResponse;
+import com.svi.dto.item.PlayerItem;
 import com.svi.model.Player;
 import com.svi.repository.PlayerRepository;
 import com.svi.service.PlayerService;
@@ -20,9 +20,9 @@ public class PlayerServiceImpl implements PlayerService {
 
     @Override
     public AllPlayersResponse getPlayers() {
-        List<PlayerResponse> players = new ArrayList<>();
+        List<PlayerItem> players = new ArrayList<>();
         for (Player player : playerRepository.getPlayers()) {
-            players.add(new PlayerResponse(player.getPlayerId().toString()));
+            players.add(new PlayerItem(player.getPlayerId().toString()));
         }
         return new AllPlayersResponse(players, RECORDS_FOUND);
     }

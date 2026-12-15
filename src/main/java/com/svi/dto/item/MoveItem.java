@@ -1,16 +1,16 @@
-package com.svi.dto.response;
+package com.svi.dto.item;
 
-public class MoveResponse {
+public class MoveItem {
     private String gameId;
     private String playerId;
     private String symbol;
     private int location;
     private String dateSave;
 
-    public MoveResponse() {
+    public MoveItem() {
     }
 
-    public MoveResponse(String gameId, String playerId, String symbol, int location, String dateSave) {
+    public MoveItem(String gameId, String playerId, String symbol, int location, String dateSave) {
         this.gameId = gameId;
         this.playerId = playerId;
         this.symbol = symbol;

@@ -1,9 +1,9 @@
 package com.svi.service.impl;
 
 import com.svi.constant.ErrorMessage;
+import com.svi.dto.item.MoveItem;
+import com.svi.dto.item.PlayerGameItem;
 import com.svi.dto.response.GameResponse;
-import com.svi.dto.response.MoveResponse;
-import com.svi.dto.response.PlayerGameResponse;
 import com.svi.dto.response.PlayerGamesResponse;
 import com.svi.dto.response.SaveMoveResponse;
 import com.svi.model.Game;
@@ -36,9 +36,9 @@ public class GameServiceImpl implements GameService {
     @Override
     public GameResponse getGame(UUID gameId) {
         Game game = gameRepository.getGame(gameId);
-        List<MoveResponse> moves = new ArrayList<>();
+        List<MoveItem> moves = new ArrayList<>();
         for (Move move : game.getMoves()) {
-            moves.add(new MoveResponse(
+            moves.add(new MoveItem(
                     game.getGameId().toString(),
                     move.getPlayer().getPlayerId().toString(),
                     move.getSymbol().name(),
@@ -50,9 +50,9 @@ public class GameServiceImpl implements GameService {
 
     @Override
     public PlayerGamesResponse getPlayerGames(UUID playerId) {
-        List<PlayerGameResponse> games = new ArrayList<>();
+        List<PlayerGameItem> games = new ArrayList<>();
         for (UUID gameId : playerRepository.getPlayerGames(playerId)) {
-            games.add(new PlayerGameResponse(gameId.toString()));
+            games.add(new PlayerGameItem(gameId.toString()));
         }
         return new PlayerGamesResponse(games, RECORDS_FOUND);
     }
