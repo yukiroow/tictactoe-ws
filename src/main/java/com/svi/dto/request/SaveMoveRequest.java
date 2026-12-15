@@ -1,5 +1,7 @@
 package com.svi.dto.request;
 
+import javax.validation.constraints.Max;
+import javax.validation.constraints.Min;
 import javax.validation.constraints.NotNull;
 import javax.validation.constraints.Pattern;
 
@@ -19,7 +21,10 @@ public class SaveMoveRequest {
     @Pattern(regexp = "[XO]")
     private String symbol;
 
-    private int location;
+    @NotNull
+    @Min(0)
+    @Max(8)
+    private Integer location;
 
     @NotNull
     @Pattern(regexp = "\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}:\\d{2}")
@@ -52,11 +57,11 @@ public class SaveMoveRequest {
         this.symbol = symbol;
     }
 
-    public int getLocation() {
+    public Integer getLocation() {
         return location;
     }
 
-    public void setLocation(int location) {
+    public void setLocation(Integer location) {
         this.location = location;
     }
 
