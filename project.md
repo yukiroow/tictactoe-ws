@@ -51,7 +51,7 @@ e35f5f93-51f7-4854-af72-fccc6f13bb55
 
 ### Conventions
 
-- Base URL: `https://{host}:{port}/{context-root}/api`. All paths below are relative to the base URL.
+- Base URL: `https://{host}:{port}/{context-root}/api/v1`. All paths below are relative to the base URL.
 - Request and response bodies are JSON. Field names match the Data Model exactly.
 - Path parameters are shown in braces, for example `{playerId}`.
 - Authorization: none.
@@ -72,7 +72,7 @@ e35f5f93-51f7-4854-af72-fccc6f13bb55
 Example URI
 
 ```http
-POST https://{host}:{port}/{context-root}/rest/game/save
+POST https://{host}:{port}/{context-root}/api/v1/games/save
 ```
 
 Request Headers
@@ -127,7 +127,7 @@ Process
 Example URI
 
 ```http
-GET https://{host}:{port}/{context-root}/rest/player/5a1c2f0e-8b7d-4c3a-9e6f-2d4b8a7c1e90/games
+GET https://{host}:{port}/{context-root}/api/v1/players/5a1c2f0e-8b7d-4c3a-9e6f-2d4b8a7c1e90/games
 ```
 
 Request
@@ -174,7 +174,7 @@ Process
 Example URI
 
 ```http
-GET https://{host}:{port}/{context-root}/rest/game/e35f5f93-51f7-4854-af72-fccc6f13bb55
+GET https://{host}:{port}/{context-root}/api/v1/games/e35f5f93-51f7-4854-af72-fccc6f13bb55
 ```
 
 Request
@@ -226,10 +226,10 @@ Process
 
 Modify the current Tic Tac Toe web application as follows.
 
-1. After every move by a player, call `POST /games/save` to save that move.
-2. Create a screen that lists all previous games of the player using `GET /players/{playerId}/games`. The screen is accessible from a link labeled **History** on at least one page of the web application.
+1. After every move by a player, call `POST /v1/games/save` to save that move.
+2. Create a screen that lists all previous games of the player using `GET /v1/players/{playerId}/games`. The screen is accessible from a link labeled **History** on at least one page of the web application.
 3. List each retrieved game in a table on that screen.
-4. When a listed game is selected, call `GET /games/{gameId}`.
+4. When a listed game is selected, call `GET /v1/games/{gameId}`.
 5. Using the retrieved information, display the move records in ascending order of `dateSave`.
 
 ### Optional (5 points)
