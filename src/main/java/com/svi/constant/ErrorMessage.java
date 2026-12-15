@@ -17,6 +17,8 @@ public final class ErrorMessage {
     public static final String RECORDS_DIRECTORY_READ_FAILED = "Could not read records directory: %s";
     public static final String INVALID_PLAYER_RECORD = "Invalid player record";
     public static final String RECORD_COULD_NOT_BE_SAVED = "Record could not be saved.";
+    public static final String RECORD_NOT_FOUND = "Record not found.";
+    public static final String UNEXPECTED_EXCEPTION = "The server ran into an unexpected exception.";
 
     private ErrorMessage() {
     }
