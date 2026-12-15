@@ -28,8 +28,11 @@ public class PlayerRepositoryImpl implements PlayerRepository {
     @Override
     public List<Player> getPlayers() {
         List<Player> players = new ArrayList<>();
-        if (!Files.exists(RECORDS_PATH)) {
-            return players;
+
+        try {
+            ensureRecordsDirectory();
+        } catch (IOException e) {
+            throw new RecordReadException(String.format(ErrorMessage.RECORDS_DIRECTORY_CREATE_FAILED, RECORDS_PATH), e);
         }
 
         try (Stream<Path> files = Files.list(RECORDS_PATH)) {
@@ -48,6 +51,12 @@ public class PlayerRepositoryImpl implements PlayerRepository {
     @Override
     public List<UUID> getPlayerGames(UUID playerId) {
         Path filePath = RECORDS_PATH.resolve(playerId.toString() + ".txt");
+
+        try {
+            ensureRecordsDirectory();
+        } catch (IOException e) {
+            throw new RecordReadException(String.format(ErrorMessage.RECORDS_DIRECTORY_CREATE_FAILED, RECORDS_PATH), e);
+        }
 
         if (!Files.exists(filePath)) {
             throw new RecordNotFoundException(String.format(ErrorMessage.PLAYER_RECORD_NOT_FOUND, filePath));
@@ -87,7 +96,7 @@ public class PlayerRepositoryImpl implements PlayerRepository {
         }
 
         try {
-            Files.createDirectories(RECORDS_PATH);
+            ensureRecordsDirectory();
             try (BufferedWriter writer = Files.newBufferedWriter(filePath, StandardOpenOption.CREATE, StandardOpenOption.APPEND)) {
                 writer.write(gameId.toString());
                 writer.newLine();
@@ -96,6 +105,10 @@ public class PlayerRepositoryImpl implements PlayerRepository {
         } catch (IOException e) {
             throw new RecordWriteException(String.format(ErrorMessage.PLAYER_RECORD_WRITE_FAILED, filePath), e);
         }
+    }
+
+    private void ensureRecordsDirectory() throws IOException {
+        Files.createDirectories(RECORDS_PATH);
     }
 
     private Player toPlayer(Path file) {

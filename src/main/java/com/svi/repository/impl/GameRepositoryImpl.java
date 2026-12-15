@@ -34,6 +34,12 @@ public class GameRepositoryImpl implements GameRepository {
     public Game getGame(UUID gameId) {
         Path filePath = RECORDS_PATH.resolve(gameId.toString() + ".txt");
 
+        try {
+            ensureRecordsDirectory();
+        } catch (IOException e) {
+            throw new RecordReadException(String.format(ErrorMessage.RECORDS_DIRECTORY_CREATE_FAILED, RECORDS_PATH), e);
+        }
+
         if (!Files.exists(filePath)) {
             throw new RecordNotFoundException(String.format(ErrorMessage.GAME_RECORD_NOT_FOUND, filePath));
         }
@@ -58,7 +64,7 @@ public class GameRepositoryImpl implements GameRepository {
         String record = String.join(",", gameId.toString(), player.getPlayerId().toString(), gameMove.getSymbol().toString(), String.valueOf(gameMove.getMoveLocation()), gameMove.getDateSave().format(DATE_FORMATTER));
 
         try {
-            Files.createDirectories(RECORDS_PATH);
+            ensureRecordsDirectory();
             if (Files.notExists(filePath)) {
                 Files.createFile(filePath);
             }
@@ -71,6 +77,10 @@ public class GameRepositoryImpl implements GameRepository {
         } catch (IOException e) {
             throw new RecordWriteException(String.format(ErrorMessage.GAME_RECORD_WRITE_FAILED, filePath), e);
         }
+    }
+
+    private void ensureRecordsDirectory() throws IOException {
+        Files.createDirectories(RECORDS_PATH);
     }
 
     private Move parseRawMove(UUID gameId, String rawGame) {
