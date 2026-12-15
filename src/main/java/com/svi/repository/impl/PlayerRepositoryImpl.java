@@ -27,6 +27,10 @@ import java.util.stream.Stream;
 public class PlayerRepositoryImpl implements PlayerRepository {
     private final AppConfig appConfig;
 
+    public PlayerRepositoryImpl() {
+        this.appConfig = null;
+    }
+
     @Inject
     public PlayerRepositoryImpl(AppConfig appConfig) {
         this.appConfig = appConfig;

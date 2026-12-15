@@ -17,6 +17,10 @@ import java.util.List;
 public class PlayerServiceImpl implements PlayerService {
     private final PlayerRepository playerRepository;
 
+    public PlayerServiceImpl() {
+        this.playerRepository = null;
+    }
+
     @Inject
     public PlayerServiceImpl(PlayerRepository playerRepository) {
         this.playerRepository = playerRepository;

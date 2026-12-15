@@ -27,6 +27,11 @@ public class GameServiceImpl implements GameService {
     private final GameRepository gameRepository;
     private final PlayerRepository playerRepository;
 
+    public GameServiceImpl() {
+        this.gameRepository = null;
+        this.playerRepository = null;
+    }
+
     @Inject
     public GameServiceImpl(GameRepository gameRepository, PlayerRepository playerRepository) {
         this.gameRepository = gameRepository;

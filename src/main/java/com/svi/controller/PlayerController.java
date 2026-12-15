@@ -17,7 +17,6 @@ import javax.ws.rs.core.Response;
 import java.util.UUID;
 
 @Path("/v1/players")
-@ApplicationScoped
 public class PlayerController {
     private final PlayerService playerService;
     private final GameService gameService;
@@ -28,15 +27,14 @@ public class PlayerController {
         this.gameService = gameService;
     }
 
+
     @GET
     @Produces(MediaType.APPLICATION_JSON)
     public Response getPlayers() {
         try {
             return Response.ok(playerService.getPlayers()).build();
         } catch (Exception e) {
-            return Response.status(Response.Status.INTERNAL_SERVER_ERROR)
-                    .entity(new ErrorResponse(ErrorMessage.UNEXPECTED_EXCEPTION))
-                    .build();
+            return Response.status(Response.Status.INTERNAL_SERVER_ERROR).entity(new ErrorResponse(ErrorMessage.UNEXPECTED_EXCEPTION)).build();
         }
     }
 
@@ -47,13 +45,9 @@ public class PlayerController {
         try {
             return Response.ok(gameService.getPlayerGames(playerId)).build();
         } catch (RecordNotFoundException e) {
-            return Response.status(Response.Status.NOT_FOUND)
-                    .entity(new ErrorResponse(ErrorMessage.RECORD_NOT_FOUND))
-                    .build();
+            return Response.status(Response.Status.NOT_FOUND).entity(new ErrorResponse(ErrorMessage.RECORD_NOT_FOUND)).build();
         } catch (Exception e) {
-            return Response.status(Response.Status.INTERNAL_SERVER_ERROR)
-                    .entity(new ErrorResponse(ErrorMessage.UNEXPECTED_EXCEPTION))
-                    .build();
+            return Response.status(Response.Status.INTERNAL_SERVER_ERROR).entity(new ErrorResponse(ErrorMessage.UNEXPECTED_EXCEPTION)).build();
         }
     }
 }

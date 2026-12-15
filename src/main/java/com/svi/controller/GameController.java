@@ -25,7 +25,6 @@ import java.time.format.DateTimeParseException;
 import java.util.UUID;
 
 @Path("/v1/games")
-@ApplicationScoped
 public class GameController {
     private final GameService gameService;
 

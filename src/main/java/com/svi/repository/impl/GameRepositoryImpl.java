@@ -31,6 +31,10 @@ import java.util.UUID;
 public class GameRepositoryImpl implements GameRepository {
     private final AppConfig appConfig;
 
+    public GameRepositoryImpl() {
+        this.appConfig = null;
+    }
+
     @Inject
     public GameRepositoryImpl(AppConfig appConfig) {
         this.appConfig = appConfig;
