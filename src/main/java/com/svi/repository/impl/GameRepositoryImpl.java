@@ -4,6 +4,7 @@ import com.svi.constant.ErrorMessage;
 import com.svi.enums.MoveSymbol;
 import com.svi.exceptions.RecordNotFoundException;
 import com.svi.exceptions.RecordReadException;
+import com.svi.exceptions.RecordWriteException;
 import com.svi.model.Game;
 import com.svi.model.Move;
 import com.svi.model.Player;
@@ -11,11 +12,12 @@ import com.svi.repository.GameRepository;
 
 import javax.enterprise.context.ApplicationScoped;
 import java.io.BufferedReader;
+import java.io.BufferedWriter;
 import java.io.IOException;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.nio.file.StandardOpenOption;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
@@ -38,7 +40,7 @@ public class GameRepositoryImpl implements GameRepository {
 
         List<Move> moves = new ArrayList<>();
 
-        try (BufferedReader fileReader = Files.newBufferedReader(filePath, StandardCharsets.UTF_8)) {
+        try (BufferedReader fileReader = Files.newBufferedReader(filePath)) {
             String line;
             while ((line = fileReader.readLine()) != null) {
                 moves.add(parseRawMove(gameId, line));
@@ -52,7 +54,23 @@ public class GameRepositoryImpl implements GameRepository {
 
     @Override
     public boolean saveGameMove(UUID gameId, Player player, Move gameMove) {
-        return false;
+        Path filePath = RECORDS_PATH.resolve(gameId.toString() + ".txt");
+        String record = String.join(",", gameId.toString(), player.getPlayerId().toString(), gameMove.getSymbol().toString(), String.valueOf(gameMove.getMoveLocation()), gameMove.getDateSave().format(DATE_FORMATTER));
+
+        try {
+            Files.createDirectories(RECORDS_PATH);
+            if (Files.notExists(filePath)) {
+                Files.createFile(filePath);
+            }
+
+            try (BufferedWriter writer = Files.newBufferedWriter(filePath, StandardOpenOption.APPEND)) {
+                writer.write(record);
+                writer.newLine();
+            }
+            return true;
+        } catch (IOException e) {
+            throw new RecordWriteException(String.format(ErrorMessage.GAME_RECORD_WRITE_FAILED, filePath), e);
+        }
     }
 
     private Move parseRawMove(UUID gameId, String rawGame) {

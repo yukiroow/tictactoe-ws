@@ -9,4 +9,6 @@ public interface PlayerRepository {
     List<Player> getPlayers();
 
     List<UUID> getPlayerGames(UUID playerId);
+
+    boolean savePlayerGame(UUID playerId, UUID gameId);
 }
