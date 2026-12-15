@@ -1,5 +1,7 @@
 package com.svi.config;
 
+import com.svi.constant.ErrorMessage;
+
 import javax.annotation.Resource;
 import javax.enterprise.context.ApplicationScoped;
 import javax.servlet.ServletContext;
@@ -27,7 +29,9 @@ public class AppConfig {
         }
         try {
             ensureRecordsDirectory();
-        } catch (IOException ignored) {
+        } catch (IOException e) {
+            String message = String.format(ErrorMessage.RECORDS_DIRECTORY_CREATE_FAILED, getRecordsPath());
+            throw new IllegalStateException(message, e);
         }
     }
 

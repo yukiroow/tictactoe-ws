@@ -66,18 +66,18 @@ public class CorsConfig {
                 properties.load(input);
                 return properties;
             } catch (IOException e) {
-                return new Properties();
+                throw new IllegalStateException("Failed to load CORS configuration from " + externalPath, e);
             }
         }
         try (InputStream input = getClass().getResourceAsStream("/cors.properties")) {
             if (input == null) {
-                return new Properties();
+                throw new IllegalStateException("CORS configuration resource not found on classpath: /cors.properties");
             }
             Properties properties = new Properties();
             properties.load(input);
             return properties;
         } catch (IOException e) {
-            return new Properties();
+            throw new IllegalStateException("Failed to load CORS configuration from classpath: /cors.properties", e);
         }
     }
 
