@@ -57,6 +57,7 @@ e35f5f93-51f7-4854-af72-fccc6f13bb55
 - Path parameters are shown in braces, for example `{playerid}`.
 - Authorization: none.
 - Every response body contains a `msg` field. When a call fails, the web application shows the UI msg listed for that status code.
+- Path parameters `gameid` and `playerid` must be UUIDs. A malformed UUID cannot address a resource and returns HTTP 404 with `{"msg": "The server ran into an unexpected exception."}`; a well-formed UUID with no matching record returns HTTP 404 with `{"msg": "Record not found."}`. This is the JAX-RS default conversion behaviour and is intentional.
 
 ### Endpoint Summary
 
@@ -147,6 +148,7 @@ Responses
 |------|-----------------------|-----------------------------------|-----------------------------------------------------------|----------------------------------------------|
 | 200  | OK                    | The player file was found.        | See the example below.                                    | None                                         |
 | 404  | Not Found             | `<playerid>.txt` does not exist.  | `{"msg": "Record not found."}`                            | Record not found.                            |
+| 404  | Not Found             | `playerid` is not a valid UUID.   | `{"msg": "The server ran into an unexpected exception."}` | The server ran into an unexpected exception. |
 | 500  | Internal Server Error | An unexpected exception occurred. | `{"msg": "The server ran into an unexpected exception."}` | The server ran into an unexpected exception. |
 
 Example 200 response body
@@ -194,6 +196,7 @@ Responses
 |------|-----------------------|-----------------------------------|-----------------------------------------------------------|----------------------------------------------|
 | 200  | OK                    | The game file was found.          | See the example below.                                    | None                                         |
 | 404  | Not Found             | `<gameid>.txt` does not exist.    | `{"msg": "Record not found."}`                            | Record not found.                            |
+| 404  | Not Found             | `gameid` is not a valid UUID.     | `{"msg": "The server ran into an unexpected exception."}` | The server ran into an unexpected exception. |
 | 500  | Internal Server Error | An unexpected exception occurred. | `{"msg": "The server ran into an unexpected exception."}` | The server ran into an unexpected exception. |
 
 Example 200 response body
