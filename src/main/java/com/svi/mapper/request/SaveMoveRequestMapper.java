@@ -21,7 +21,7 @@ public class SaveMoveRequestMapper {
         return new Player(UUID.fromString(request.getPlayerId()), request.getPlayerName());
     }
 
-    public Move toMove(SaveMoveRequest request) {
+    public Move toMove(SaveMoveRequest request, Player player) {
         LocalDateTime dateSave;
         try {
             dateSave = LocalDateTime.parse(request.getDateSave(), DateTimeFormat.RECORD_FORMATTER);
@@ -29,7 +29,7 @@ public class SaveMoveRequestMapper {
             throw new IllegalArgumentException("Invalid dateSave format", e);
         }
         return new Move(
-                toPlayer(request),
+                player,
                 MoveSymbol.valueOf(request.getSymbol()),
                 request.getLocation(),
                 dateSave);

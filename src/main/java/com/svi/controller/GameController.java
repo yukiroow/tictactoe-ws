@@ -2,6 +2,7 @@ package com.svi.controller;
 
 import com.svi.dto.request.SaveMoveRequest;
 import com.svi.mapper.request.SaveMoveRequestMapper;
+import com.svi.model.Player;
 import com.svi.service.GameService;
 
 import javax.inject.Inject;
@@ -40,9 +41,10 @@ public class GameController {
     @Consumes(MediaType.APPLICATION_JSON)
     @Produces(MediaType.APPLICATION_JSON)
     public Response saveGameMove(@NotNull @Valid SaveMoveRequest request) {
+        Player player = saveMoveRequestMapper.toPlayer(request);
         return Response.ok(gameService.saveMove(
                 saveMoveRequestMapper.toGameId(request),
-                saveMoveRequestMapper.toPlayer(request),
-                saveMoveRequestMapper.toMove(request))).build();
+                player,
+                saveMoveRequestMapper.toMove(request, player))).build();
     }
 }
