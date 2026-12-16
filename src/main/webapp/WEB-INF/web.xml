@@ -3,9 +3,12 @@
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:schemaLocation="http://xmlns.jcp.org/xml/ns/javaee http://xmlns.jcp.org/xml/ns/javaee/web-app_4_0.xsd"
          version="4.0">
-    <env-entry>
-        <env-entry-name>recordsPath</env-entry-name>
-        <env-entry-type>java.lang.String</env-entry-type>
-        <env-entry-value>records</env-entry-value>
-    </env-entry>
+    <context-param>
+        <param-name>corsAllowedOrigins</param-name>
+        <param-value>http://localhost:3000,http://127.0.0.1:3000,http://localhost:5173,http://127.0.0.1:5173</param-value>
+    </context-param>
+    <context-param>
+        <param-name>recordsPath</param-name>
+        <param-value>records</param-value>
+    </context-param>
 </web-app>

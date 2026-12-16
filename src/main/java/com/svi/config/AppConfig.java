@@ -2,7 +2,6 @@ package com.svi.config;
 
 import com.svi.constant.ErrorMessage;
 
-import javax.annotation.Resource;
 import javax.enterprise.context.ApplicationScoped;
 import javax.servlet.ServletContext;
 import java.io.IOException;
@@ -15,20 +14,20 @@ public class AppConfig {
     public static final String FILE_EXTENSION = ".txt";
     public static final String CONTEXT_ATTRIBUTE_NAME = "appConfig";
 
-    @Resource(name = "recordsPath")
-    private String recordsPath;
-
     private volatile CorsConfig corsConfig;
     private volatile RecordConfig recordConfig;
 
     public synchronized void init(ServletContext context) {
-        String corsConfigPath = context == null ? null : context.getInitParameter("corsConfigPath");
-        corsConfig = new CorsConfig(corsConfigPath);
-        String recordsConfigPath = context == null ? null : context.getInitParameter("recordsConfigPath");
-        recordConfig = new RecordConfig(recordsConfigPath);
-        if (context != null) {
-            context.setAttribute(CONTEXT_ATTRIBUTE_NAME, this);
+        if (context == null) {
+            throw new IllegalStateException(ErrorMessage.UNEXPECTED_EXCEPTION);
         }
+
+        String corsAllowedOrigins = context.getInitParameter("corsAllowedOrigins");
+        corsConfig = new CorsConfig(corsAllowedOrigins);
+        String recordsPath = context.getInitParameter("recordsPath");
+        recordConfig = new RecordConfig(recordsPath);
+
+        context.setAttribute(CONTEXT_ATTRIBUTE_NAME, this);
         try {
             ensureRecordsDirectory();
         } catch (IOException e) {
@@ -38,19 +37,19 @@ public class AppConfig {
     }
 
     public Path getRecordsPath() {
-        String externalRecordsPath = recordConfig().getRecordsPath();
-        if (externalRecordsPath != null) {
-            return Paths.get(externalRecordsPath);
+        String configuredRecordsPath = recordConfig().getRecordsPath();
+        if (configuredRecordsPath != null) {
+            return Paths.get(configuredRecordsPath);
         }
-        return Paths.get(recordsPath == null ? "records" : recordsPath);
-    }
-
-    public boolean isOriginAllowed(String origin) {
-        return corsConfig().isAllowed(origin);
+        return Paths.get("records");
     }
 
     public void ensureRecordsDirectory() throws IOException {
         Files.createDirectories(getRecordsPath());
+    }
+
+    public boolean isOriginAllowed(String origin) {
+        return corsConfig().isAllowed(origin);
     }
 
     private RecordConfig recordConfig() {
@@ -63,6 +62,7 @@ public class AppConfig {
                 current = recordConfig;
             }
         }
+
         return current;
     }
 
