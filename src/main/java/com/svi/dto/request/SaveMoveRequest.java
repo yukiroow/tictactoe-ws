@@ -1,5 +1,7 @@
 package com.svi.dto.request;
 
+
+import javax.json.bind.annotation.JsonbProperty;
 import javax.validation.constraints.Max;
 import javax.validation.constraints.Min;
 import javax.validation.constraints.NotBlank;
@@ -37,26 +39,32 @@ public class SaveMoveRequest {
     public SaveMoveRequest() {
     }
 
+    @JsonbProperty("gameid")
     public String getGameId() {
         return gameId;
     }
 
+    @JsonbProperty("gameid")
     public void setGameId(String gameId) {
         this.gameId = gameId;
     }
 
+    @JsonbProperty("playerid")
     public String getPlayerId() {
         return playerId;
     }
 
+    @JsonbProperty("playerid")
     public void setPlayerId(String playerId) {
         this.playerId = playerId;
     }
 
+    @JsonbProperty("playername")
     public String getPlayerName() {
         return playerName;
     }
 
+    @JsonbProperty("playername")
     public void setPlayerName(String playerName) {
         this.playerName = playerName;
     }
@@ -77,11 +85,14 @@ public class SaveMoveRequest {
         this.location = location;
     }
 
+    @JsonbProperty("datesave")
     public String getDateSave() {
         return dateSave;
     }
 
+    @JsonbProperty("datesave")
     public void setDateSave(String dateSave) {
         this.dateSave = dateSave;
     }
+
 }

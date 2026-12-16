@@ -1,5 +1,7 @@
 package com.svi.dto.item;
 
+import javax.json.bind.annotation.JsonbProperty;
+
 public class MoveItem {
     private String gameId;
     private String playerId;
@@ -20,26 +22,32 @@ public class MoveItem {
         this.dateSave = dateSave;
     }
 
+    @JsonbProperty("gameid")
     public String getGameId() {
         return gameId;
     }
 
+    @JsonbProperty("gameid")
     public void setGameId(String gameId) {
         this.gameId = gameId;
     }
 
+    @JsonbProperty("playerid")
     public String getPlayerId() {
         return playerId;
     }
 
+    @JsonbProperty("playerid")
     public void setPlayerId(String playerId) {
         this.playerId = playerId;
     }
 
+    @JsonbProperty("playername")
     public String getPlayerName() {
         return playerName;
     }
 
+    @JsonbProperty("playername")
     public void setPlayerName(String playerName) {
         this.playerName = playerName;
     }
@@ -60,10 +68,12 @@ public class MoveItem {
         this.location = location;
     }
 
+    @JsonbProperty("datesave")
     public String getDateSave() {
         return dateSave;
     }
 
+    @JsonbProperty("datesave")
     public void setDateSave(String dateSave) {
         this.dateSave = dateSave;
     }
