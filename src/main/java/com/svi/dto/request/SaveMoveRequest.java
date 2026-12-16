@@ -1,12 +1,17 @@
 package com.svi.dto.request;
 
+import com.svi.constant.DateTimeFormat;
 
 import javax.json.bind.annotation.JsonbProperty;
+import javax.json.bind.annotation.JsonbTransient;
+import javax.validation.constraints.AssertTrue;
 import javax.validation.constraints.Max;
 import javax.validation.constraints.Min;
 import javax.validation.constraints.NotBlank;
 import javax.validation.constraints.NotNull;
 import javax.validation.constraints.Pattern;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeParseException;
 
 public class SaveMoveRequest {
     private static final String UUID_PATTERN =
@@ -95,4 +100,17 @@ public class SaveMoveRequest {
         this.dateSave = dateSave;
     }
 
+    @AssertTrue(message = "datesave must be a valid calendar date and time")
+    @JsonbTransient
+    public boolean isDateSaveValid() {
+        if (dateSave == null) {
+            return true;
+        }
+        try {
+            LocalDateTime parsed = LocalDateTime.parse(dateSave, DateTimeFormat.RECORD_FORMATTER);
+            return DateTimeFormat.RECORD_FORMATTER.format(parsed).equals(dateSave);
+        } catch (DateTimeParseException e) {
+            return false;
+        }
+    }
 }
