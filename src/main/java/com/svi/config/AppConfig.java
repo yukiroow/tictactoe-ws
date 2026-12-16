@@ -44,10 +44,13 @@ public class AppConfig {
 
     public Path getRecordsPath() {
         String configuredRecordsPath = recordConfig().getRecordsPath();
-        if (configuredRecordsPath != null) {
-            return Paths.get(configuredRecordsPath);
+        Path configured = Paths.get(configuredRecordsPath == null ? "records" : configuredRecordsPath);
+        if (configured.isAbsolute()) {
+            return configured;
         }
-        return Paths.get("records");
+        String instanceRoot = System.getProperty("com.sun.aas.instanceRoot");
+        Path base = Paths.get(instanceRoot);
+        return base.resolve(configured);
     }
 
     public void ensureRecordsDirectory() throws IOException {
