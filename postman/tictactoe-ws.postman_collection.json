@@ -144,6 +144,27 @@
       "description": "Requests that deliberately trigger the global ExceptionMapper providers: 404 RecordNotFoundExceptionMapper, 400 ConstraintViolationExceptionMapper / InvalidRequestExceptionMapper, and 400 ProcessingExceptionMapper.",
       "item": [
         {
+          "name": "404 - Malformed UUID path variable",
+          "description": "GET /games/not-a-uuid. A malformed UUID cannot address a resource; JAX-RS returns 404 with the generic error body. Expected: 404 {\"msg\":\"The server ran into an unexpected exception.\"} via UnexpectedExceptionMapper.",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": "{{baseUrl}}/games/not-a-uuid"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 404', function () { pm.response.to.have.status(404); });",
+                  "pm.test('Message is unexpected exception', function () { pm.expect(pm.response.json().msg).to.eql('The server ran into an unexpected exception.'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
           "name": "404 - Game record not found",
           "description": "GET a gameId with no <gameId>.txt in domain1/records. Expected: 404 {\"msg\":\"Record not found.\"} via RecordNotFoundExceptionMapper.",
           "request": {
