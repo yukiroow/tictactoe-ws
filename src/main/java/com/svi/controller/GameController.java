@@ -30,10 +30,10 @@ public class GameController {
     }
 
     @GET
-    @Path("{gameId}")
+    @Path("{gameid}")
     @Produces(MediaType.APPLICATION_JSON)
-    public Response getGame(@PathParam("gameId") UUID gameId) {
-        return Response.ok(gameService.getGame(gameId)).build();
+    public Response getGame(@PathParam("gameid") UUID gameid) {
+        return Response.ok(gameService.getGame(gameid)).build();
     }
 
     @POST
