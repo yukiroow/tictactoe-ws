@@ -20,24 +20,22 @@ public class CorsFilter implements Filter {
         HttpServletRequest httpRequest = (HttpServletRequest) request;
         HttpServletResponse httpResponse = (HttpServletResponse) response;
 
+        httpResponse.setHeader("Vary", "Origin");
+
         String origin = httpRequest.getHeader("Origin");
-        AppConfig attribute = (AppConfig) httpRequest.getServletContext()
-                        .getAttribute(AppConfig.CONTEXT_ATTRIBUTE_NAME);
-        boolean allowed = attribute.isOriginAllowed(origin);
+        Object attribute = httpRequest.getServletContext().getAttribute(AppConfig.CONTEXT_ATTRIBUTE_NAME);
+        boolean allowed = attribute instanceof AppConfig
+                && ((AppConfig) attribute).isOriginAllowed(origin);
 
         if (allowed) {
-            httpResponse.setHeader("Access-Control-Allow-Origin",
-                    origin);
-            httpResponse.setHeader("Access-Control-Allow-Methods",
-                    "GET, POST, OPTIONS");
-            httpResponse.setHeader("Access-Control-Allow-Headers",
-                    "Content-Type, Accept");
+            httpResponse.setHeader("Access-Control-Allow-Origin", origin);
+            httpResponse.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
+            httpResponse.setHeader("Access-Control-Allow-Headers", "Content-Type, Accept");
         }
 
-        boolean preflight = "OPTIONS".equalsIgnoreCase(httpRequest.getMethod());
-
+        boolean preflight = origin != null && "OPTIONS".equalsIgnoreCase(httpRequest.getMethod());
         if (preflight) {
-            httpResponse.setStatus(HttpServletResponse.SC_OK);
+            httpResponse.setStatus(allowed ? HttpServletResponse.SC_OK : HttpServletResponse.SC_FORBIDDEN);
             return;
         }
 
