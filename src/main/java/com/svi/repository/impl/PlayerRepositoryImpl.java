@@ -9,7 +9,6 @@ import com.svi.model.Player;
 import com.svi.repository.PlayerRepository;
 
 import javax.enterprise.context.ApplicationScoped;
-import javax.inject.Singleton;
 import javax.inject.Inject;
 import java.io.BufferedReader;
 import java.io.BufferedWriter;
@@ -17,10 +16,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
-import java.util.UUID;
+import java.util.*;
 import java.util.stream.Stream;
 
 @ApplicationScoped
@@ -41,9 +37,10 @@ public class PlayerRepositoryImpl implements PlayerRepository {
         List<Player> players = new ArrayList<>();
 
         try {
-            appConfig.ensureRecordsDirectory();
+            Objects.requireNonNull(appConfig).ensureRecordsDirectory();
         } catch (IOException e) {
-            throw new RecordReadException(String.format(ErrorMessage.RECORDS_DIRECTORY_CREATE_FAILED, appConfig.getRecordsPath()), e);
+            throw new RecordReadException(String.format(ErrorMessage.RECORDS_DIRECTORY_CREATE_FAILED,
+                    Objects.requireNonNull(appConfig).getRecordsPath()), e);
         }
 
         try (Stream<Path> files = Files.list(appConfig.getRecordsPath())) {
@@ -54,19 +51,22 @@ public class PlayerRepositoryImpl implements PlayerRepository {
                 }
             });
         } catch (IOException e) {
-            throw new RecordReadException(String.format(ErrorMessage.RECORDS_DIRECTORY_READ_FAILED, appConfig.getRecordsPath()), e);
+            throw new RecordReadException(String.format(ErrorMessage.RECORDS_DIRECTORY_READ_FAILED,
+                    appConfig.getRecordsPath()), e);
         }
         return players;
     }
 
     @Override
     public List<UUID> getPlayerGames(UUID playerId) {
-        Path filePath = appConfig.getRecordsPath().resolve(playerId.toString() + AppConfig.FILE_EXTENSION);
+        Path filePath = Objects.requireNonNull(appConfig).getRecordsPath()
+                .resolve(playerId.toString() + AppConfig.FILE_EXTENSION);
 
         try {
             appConfig.ensureRecordsDirectory();
         } catch (IOException e) {
-            throw new RecordReadException(String.format(ErrorMessage.RECORDS_DIRECTORY_CREATE_FAILED, appConfig.getRecordsPath()), e);
+            throw new RecordReadException(String.format(ErrorMessage.RECORDS_DIRECTORY_CREATE_FAILED,
+                    appConfig.getRecordsPath()), e);
         }
 
         if (!Files.exists(filePath)) {
@@ -93,7 +93,8 @@ public class PlayerRepositoryImpl implements PlayerRepository {
 
     @Override
     public boolean savePlayerGame(UUID playerId, UUID gameId) {
-        Path filePath = appConfig.getRecordsPath().resolve(playerId.toString() + AppConfig.FILE_EXTENSION);
+        Path filePath = Objects.requireNonNull(appConfig).getRecordsPath()
+                .resolve(playerId.toString() + AppConfig.FILE_EXTENSION);
 
         List<UUID> existingGames;
         try {

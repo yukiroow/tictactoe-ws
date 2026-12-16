@@ -15,10 +15,6 @@ public class CorsConfig {
         this.allowedOrigins = parseOrigins(allowedOrigins);
     }
 
-    public Set<String> getAllowedOrigins() {
-        return allowedOrigins;
-    }
-
     public boolean isAllowed(String origin) {
         return origin != null && allowedOrigins.contains(normalizeOrigin(origin));
     }

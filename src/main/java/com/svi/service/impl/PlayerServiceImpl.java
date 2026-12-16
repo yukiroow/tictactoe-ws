@@ -8,6 +8,7 @@ import com.svi.service.PlayerService;
 
 import javax.enterprise.context.ApplicationScoped;
 import javax.inject.Inject;
+import java.util.Objects;
 
 @ApplicationScoped
 public class PlayerServiceImpl implements PlayerService {
@@ -28,7 +29,9 @@ public class PlayerServiceImpl implements PlayerService {
     @Override
     public AllPlayersResponse getPlayers() {
         return new AllPlayersResponse(
-                playerItemMapper.toPlayerItems(playerRepository.getPlayers()),
+                Objects.requireNonNull(playerItemMapper)
+                        .toPlayerItems(Objects.requireNonNull(playerRepository)
+                                .getPlayers()),
                 SuccessMessage.RECORDS_FOUND);
     }
 }

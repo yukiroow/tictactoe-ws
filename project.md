@@ -18,20 +18,20 @@ This document describes the web service paths and methods used by the Tic Tac To
 
 All records are plain text files stored in the `/records` folder. Two file types are used.
 
-| File | Content | Format |
-| --- | --- | --- |
-| `<gameId>.txt` | The moves of one game. One move per line. | Comma-delimited, in this order: `gameId`, `playerId`, `symbol`, `location`, `datesave` |
-| `<playerId>.txt` | The games of one player. One game ID per line. | `gameId` |
+| File             | Content                                        | Format                                                                                 |
+|------------------|------------------------------------------------|----------------------------------------------------------------------------------------|
+| `<gameId>.txt`   | The moves of one game. One move per line.      | Comma-delimited, in this order: `gameId`, `playerId`, `symbol`, `location`, `datesave` |
+| `<playerId>.txt` | The games of one player. One game ID per line. | `gameId`                                                                               |
 
 ### Fields
 
-| Field | Data Type | Description | Sample |
-| --- | --- | --- | --- |
-| `gameId` | text (UUID) | ID of the game | `e35f5f93-51f7-4854-af72-fccc6f13bb55` |
-| `playerId` | text (UUID) | ID of the player who made the move | `5a1c2f0e-8b7d-4c3a-9e6f-2d4b8a7c1e90` |
-| `symbol` | text | Symbol used by the player | `X` or `O` |
-| `location` | number | Cell number of the move on the grid | `4` |
-| `dateSave` | datetime (text, `yyyy-MM-dd HH:mm:ss`) | Timestamp when the move was saved | `2021-11-11 01:00:00` |
+| Field      | Data Type                              | Description                         | Sample                                 |
+|------------|----------------------------------------|-------------------------------------|----------------------------------------|
+| `gameId`   | text (UUID)                            | ID of the game                      | `e35f5f93-51f7-4854-af72-fccc6f13bb55` |
+| `playerId` | text (UUID)                            | ID of the player who made the move  | `5a1c2f0e-8b7d-4c3a-9e6f-2d4b8a7c1e90` |
+| `symbol`   | text                                   | Symbol used by the player           | `X` or `O`                             |
+| `location` | number                                 | Cell number of the move on the grid | `4`                                    |
+| `dateSave` | datetime (text, `yyyy-MM-dd HH:mm:ss`) | Timestamp when the move was saved   | `2021-11-11 01:00:00`                  |
 
 Example: `records/e35f5f93-51f7-4854-af72-fccc6f13bb55.txt`
 
@@ -59,11 +59,11 @@ e35f5f93-51f7-4854-af72-fccc6f13bb55
 
 ### Endpoint Summary
 
-| Method | Path | Purpose |
-| --- | --- | --- |
-| POST | `/games/save` | Save one move of a game |
-| GET | `/players/{playerId}/games` | List the games of a player |
-| GET | `/games/{gameId}` | Return the moves of a game |
+| Method | Path                        | Purpose                    |
+|--------|-----------------------------|----------------------------|
+| POST   | `/games/save`               | Save one move of a game    |
+| GET    | `/players/{playerId}/games` | List the games of a player |
+| GET    | `/games/{gameId}`           | Return the moves of a game |
 
 ### 3.1 Save a Move
 
@@ -77,20 +77,20 @@ POST https://{host}:{port}/{context-root}/api/v1/games/save
 
 Request Headers
 
-| Header | Value |
-| --- | --- |
+| Header       | Value              |
+|--------------|--------------------|
 | Content-Type | `application/json` |
-| Accept | `application/json` |
+| Accept       | `application/json` |
 
 Request Body
 
-| Field | Data Type | Description | Sample |
-| --- | --- | --- | --- |
-| `gameId` | text (UUID) | ID of the game | `e35f5f93-51f7-4854-af72-fccc6f13bb55` |
-| `playerId` | text (UUID) | ID of the player | `5a1c2f0e-8b7d-4c3a-9e6f-2d4b8a7c1e90` |
-| `symbol` | text | Symbol used by the player | `X` or `O` |
-| `location` | number | Cell number of the move | `4` |
-| `dateSave` | datetime (text) | Timestamp when the record was saved | `2021-11-11 01:00:00` |
+| Field      | Data Type       | Description                         | Sample                                 |
+|------------|-----------------|-------------------------------------|----------------------------------------|
+| `gameId`   | text (UUID)     | ID of the game                      | `e35f5f93-51f7-4854-af72-fccc6f13bb55` |
+| `playerId` | text (UUID)     | ID of the player                    | `5a1c2f0e-8b7d-4c3a-9e6f-2d4b8a7c1e90` |
+| `symbol`   | text            | Symbol used by the player           | `X` or `O`                             |
+| `location` | number          | Cell number of the move             | `4`                                    |
+| `dateSave` | datetime (text) | Timestamp when the record was saved | `2021-11-11 01:00:00`                  |
 
 Example request body
 
@@ -106,11 +106,11 @@ Example request body
 
 Responses
 
-| Code | Meaning | When | Response Body | UI Message |
-| --- | --- | --- | --- | --- |
-| 200 | OK | The record was saved. | `{"message": "Record saved."}` | None |
-| 400 | Bad Request | The request body is missing or a field is invalid. | `{"message": "Record could not be saved."}` | Record could not be saved. |
-| 500 | Internal Server Error | An unexpected exception occurred, for example a file could not be written. | `{"message": "The server ran into an unexpected exception."}` | The server ran into an unexpected exception. |
+| Code | Meaning               | When                                                                       | Response Body                                                 | UI Message                                   |
+|------|-----------------------|----------------------------------------------------------------------------|---------------------------------------------------------------|----------------------------------------------|
+| 200  | OK                    | The record was saved.                                                      | `{"message": "Record saved."}`                                | None                                         |
+| 400  | Bad Request           | The request body is missing or a field is invalid.                         | `{"message": "Record could not be saved."}`                   | Record could not be saved.                   |
+| 500  | Internal Server Error | An unexpected exception occurred, for example a file could not be written. | `{"message": "The server ran into an unexpected exception."}` | The server ran into an unexpected exception. |
 
 Process
 
@@ -132,19 +132,19 @@ GET https://{host}:{port}/{context-root}/api/v1/players/5a1c2f0e-8b7d-4c3a-9e6f-
 
 Request
 
-| Item | Value |
-| --- | --- |
-| Header | `Accept: application/json` |
+| Item           | Value                                     |
+|----------------|-------------------------------------------|
+| Header         | `Accept: application/json`                |
 | Path parameter | `playerId` (text, UUID): ID of the player |
-| Request body | None |
+| Request body   | None                                      |
 
 Responses
 
-| Code | Meaning | When | Response Body | UI Message |
-| --- | --- | --- | --- | --- |
-| 200 | OK | The player file was found. | See the example below. | None |
-| 404 | Not Found | `<playerId>.txt` does not exist. | `{"msg": "Record not found."}` | Record not found. |
-| 500 | Internal Server Error | An unexpected exception occurred. | `{"msg": "The server ran into an unexpected exception."}` | The server ran into an unexpected exception. |
+| Code | Meaning               | When                              | Response Body                                             | UI Message                                   |
+|------|-----------------------|-----------------------------------|-----------------------------------------------------------|----------------------------------------------|
+| 200  | OK                    | The player file was found.        | See the example below.                                    | None                                         |
+| 404  | Not Found             | `<playerId>.txt` does not exist.  | `{"msg": "Record not found."}`                            | Record not found.                            |
+| 500  | Internal Server Error | An unexpected exception occurred. | `{"msg": "The server ran into an unexpected exception."}` | The server ran into an unexpected exception. |
 
 Example 200 response body
 
@@ -179,19 +179,19 @@ GET https://{host}:{port}/{context-root}/api/v1/games/e35f5f93-51f7-4854-af72-fc
 
 Request
 
-| Item | Value |
-| --- | --- |
-| Header | `Accept: application/json` |
+| Item           | Value                                 |
+|----------------|---------------------------------------|
+| Header         | `Accept: application/json`            |
 | Path parameter | `gameId` (text, UUID): ID of the game |
-| Request body | None |
+| Request body   | None                                  |
 
 Responses
 
-| Code | Meaning | When | Response Body | UI Message |
-| --- | --- | --- | --- | --- |
-| 200 | OK | The game file was found. | See the example below. | None |
-| 404 | Not Found | `<gameId>.txt` does not exist. | `{"msg": "Record not found."}` | Record not found. |
-| 500 | Internal Server Error | An unexpected exception occurred. | `{"msg": "The server ran into an unexpected exception."}` | The server ran into an unexpected exception. |
+| Code | Meaning               | When                              | Response Body                                             | UI Message                                   |
+|------|-----------------------|-----------------------------------|-----------------------------------------------------------|----------------------------------------------|
+| 200  | OK                    | The game file was found.          | See the example below.                                    | None                                         |
+| 404  | Not Found             | `<gameId>.txt` does not exist.    | `{"msg": "Record not found."}`                            | Record not found.                            |
+| 500  | Internal Server Error | An unexpected exception occurred. | `{"msg": "The server ran into an unexpected exception."}` | The server ran into an unexpected exception. |
 
 Example 200 response body
 

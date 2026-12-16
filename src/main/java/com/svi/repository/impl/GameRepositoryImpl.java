@@ -13,7 +13,6 @@ import com.svi.model.Player;
 import com.svi.repository.GameRepository;
 
 import javax.enterprise.context.ApplicationScoped;
-import javax.inject.Singleton;
 import javax.inject.Inject;
 import java.io.BufferedReader;
 import java.io.BufferedWriter;
@@ -25,6 +24,7 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
 
 @ApplicationScoped
@@ -42,12 +42,14 @@ public class GameRepositoryImpl implements GameRepository {
 
     @Override
     public Game getGame(UUID gameId) {
-        Path filePath = appConfig.getRecordsPath().resolve(gameId.toString() + AppConfig.FILE_EXTENSION);
+        Path filePath = Objects.requireNonNull(appConfig).getRecordsPath()
+                .resolve(gameId.toString() + AppConfig.FILE_EXTENSION);
 
         try {
             appConfig.ensureRecordsDirectory();
         } catch (IOException e) {
-            throw new RecordReadException(String.format(ErrorMessage.RECORDS_DIRECTORY_CREATE_FAILED, appConfig.getRecordsPath()), e);
+            throw new RecordReadException(String.format(ErrorMessage.RECORDS_DIRECTORY_CREATE_FAILED,
+                    appConfig.getRecordsPath()), e);
         }
 
         if (!Files.exists(filePath)) {
@@ -70,8 +72,11 @@ public class GameRepositoryImpl implements GameRepository {
 
     @Override
     public boolean saveGameMove(UUID gameId, Player player, Move gameMove) {
-        Path filePath = appConfig.getRecordsPath().resolve(gameId.toString() + AppConfig.FILE_EXTENSION);
-        String record = String.join(",", gameId.toString(), player.getPlayerId().toString(), gameMove.getSymbol().toString(), String.valueOf(gameMove.getMoveLocation()), gameMove.getDateSave().format(DateTimeFormat.RECORD_FORMATTER));
+        Path filePath = Objects.requireNonNull(appConfig).getRecordsPath()
+                .resolve(gameId.toString() + AppConfig.FILE_EXTENSION);
+        String record = String.join(",", gameId.toString(), player.getPlayerId().toString(),
+                gameMove.getSymbol().toString(), String.valueOf(gameMove.getMoveLocation()),
+                gameMove.getDateSave().format(DateTimeFormat.RECORD_FORMATTER));
 
         try {
             appConfig.ensureRecordsDirectory();
