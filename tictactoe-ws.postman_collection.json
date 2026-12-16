@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "Tic Tac Toe WS",
-    "description": "Endpoints deployed on Payara5 under /tictactoe-ws/api/v1 (context root + @ApplicationPath + controller routes). Only baseUrl is a collection variable; game and player IDs are fixed to the sample records stored in domain1/records. The Error simulations folder exercises 400, 404 and 500 responses.",
+    "description": "Endpoints deployed on Payara5 under /tictactoe-ws/api/v1 (context root + @ApplicationPath + controller routes). Only baseUrl is a collection variable; game and player IDs are fixed to the sample records stored in domain1/records. The Error simulations folder exercises 400 and 404 responses.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -13,7 +13,7 @@
       "item": [
         {
           "name": "Health check",
-          "description": "GET /v1/health (HealthController.getHealth). 200: {\"message\":\"OK\"}",
+          "description": "GET /v1/health (HealthController.getHealth). 200: {\"msg\":\"OK\"}",
           "request": {
             "method": "GET",
             "header": [{ "key": "Accept", "value": "application/json" }],
@@ -26,7 +26,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('Status is 200', function () { pm.response.to.have.status(200); });",
-                  "pm.test('Message is OK', function () { pm.expect(pm.response.json().message).to.eql('OK'); });"
+                  "pm.test('Message is OK', function () { pm.expect(pm.response.json().msg).to.eql('OK'); });"
                 ]
               }
             }
@@ -39,7 +39,7 @@
       "item": [
         {
           "name": "Get all players",
-          "description": "GET /v1/players (PlayerController.getPlayers). 200: {\"data\":[{\"playerId\":\"...\"}],\"message\":\"Records found.\"}",
+          "description": "GET /v1/players (PlayerController.getPlayers). 200: {\"list\":[{\"playerid\":\"...\"}],\"msg\":\"Records found.\"}",
           "request": {
             "method": "GET",
             "header": [{ "key": "Accept", "value": "application/json" }],
@@ -52,8 +52,8 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('Status is 200', function () { pm.response.to.have.status(200); });",
-                  "pm.test('Message is Records found.', function () { pm.expect(pm.response.json().message).to.eql('Records found.'); });",
-                  "pm.test('data is an array', function () { pm.expect(pm.response.json().data).to.be.an('array'); });"
+                  "pm.test('Message is Records found.', function () { pm.expect(pm.response.json().msg).to.eql('Records found.'); });",
+                  "pm.test('data is an array', function () { pm.expect(pm.response.json().list).to.be.an('array'); });"
                 ]
               }
             }
@@ -61,7 +61,7 @@
         },
         {
           "name": "Get player games",
-          "description": "GET /v1/players/{playerId}/games (PlayerController.getPlayerGames). Uses sample player aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee. 200: {\"data\":[{\"gameId\":\"...\"}],\"message\":\"Records found.\"}",
+          "description": "GET /v1/players/{playerid}/games (PlayerController.getPlayerGames). Uses sample player aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee. 200: {\"list\":[{\"gameid\":\"...\"}],\"msg\":\"Records found.\"}",
           "request": {
             "method": "GET",
             "header": [{ "key": "Accept", "value": "application/json" }],
@@ -74,8 +74,8 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('Status is 200', function () { pm.response.to.have.status(200); });",
-                  "pm.test('Message is Records found.', function () { pm.expect(pm.response.json().message).to.eql('Records found.'); });",
-                  "pm.test('data is an array', function () { pm.expect(pm.response.json().data).to.be.an('array'); });"
+                  "pm.test('Message is Records found.', function () { pm.expect(pm.response.json().msg).to.eql('Records found.'); });",
+                  "pm.test('data is an array', function () { pm.expect(pm.response.json().list).to.be.an('array'); });"
                 ]
               }
             }
@@ -88,7 +88,7 @@
       "item": [
         {
           "name": "Get game details",
-          "description": "GET /v1/games/{gameId} (GameController.getGame). Uses sample game 11111111-2222-3333-4444-555555555555 with five saved moves. 200: {\"data\":[{\"gameId\":\"...\",\"playerId\":\"...\",\"symbol\":\"X\",\"location\":4,\"dateSave\":\"...\"}],\"message\":\"Records found.\"}",
+          "description": "GET /v1/games/{gameid} (GameController.getGame). Uses sample game 11111111-2222-3333-4444-555555555555 with five saved moves. 200: {\"list\":[{\"gameid\":\"...\",\"playerid\":\"...\",\"playername\":\"...\",\"symbol\":\"X\",\"location\":4,\"datesave\":\"...\"}],\"msg\":\"Records found.\"}",
           "request": {
             "method": "GET",
             "header": [{ "key": "Accept", "value": "application/json" }],
@@ -101,8 +101,8 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('Status is 200', function () { pm.response.to.have.status(200); });",
-                  "pm.test('Message is Records found.', function () { pm.expect(pm.response.json().message).to.eql('Records found.'); });",
-                  "pm.test('data is an array', function () { pm.expect(pm.response.json().data).to.be.an('array'); });"
+                  "pm.test('Message is Records found.', function () { pm.expect(pm.response.json().msg).to.eql('Records found.'); });",
+                  "pm.test('data is an array', function () { pm.expect(pm.response.json().list).to.be.an('array'); });"
                 ]
               }
             }
@@ -110,7 +110,7 @@
         },
         {
           "name": "Save move",
-          "description": "POST /v1/games/save (GameController.saveGameMove). Appends one move to <gameId>.txt and registers the game once in <playerId>.txt. dateSave format: yyyy-MM-dd HH:mm:ss. 200: {\"message\":\"Record saved.\"}",
+          "description": "POST /v1/games/save (GameController.saveGameMove). Appends one move to <gameid>.txt and registers the game once in <playerid>.txt. datesave format: yyyy-MM-dd HH:mm:ss. 200: {\"msg\":\"Record saved.\"}",
           "request": {
             "method": "POST",
             "header": [
@@ -119,7 +119,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"gameId\": \"22222222-2222-3333-4444-555555555555\",\n  \"playerId\": \"aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee\",\n  \"symbol\": \"X\",\n  \"location\": 4,\n  \"dateSave\": \"2026-12-16 12:00:00\"\n}",
+              "raw": "{\n  \"gameid\": \"22222222-2222-3333-4444-555555555555\",\n  \"playerid\": \"aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee\",\n  \"playername\": \"Alice\",\n  \"symbol\": \"X\",\n  \"location\": 4,\n  \"datesave\": \"2026-12-16 12:00:00\"\n}",
               "options": { "raw": { "language": "json" } }
             },
             "url": "{{baseUrl}}/games/save"
@@ -131,7 +131,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('Status is 200', function () { pm.response.to.have.status(200); });",
-                  "pm.test('Message is Record saved.', function () { pm.expect(pm.response.json().message).to.eql('Record saved.'); });"
+                  "pm.test('Message is Record saved.', function () { pm.expect(pm.response.json().msg).to.eql('Record saved.'); });"
                 ]
               }
             }
@@ -141,11 +141,11 @@
     },
     {
       "name": "Error simulations",
-      "description": "Requests that deliberately trigger the global ExceptionMapper providers: 404 RecordNotFoundExceptionMapper, 400 ConstraintViolationExceptionMapper / InvalidRequestExceptionMapper, and 500 UnexpectedExceptionMapper.",
+      "description": "Requests that deliberately trigger the global ExceptionMapper providers: 404 RecordNotFoundExceptionMapper, 400 ConstraintViolationExceptionMapper / InvalidRequestExceptionMapper, and 400 ProcessingExceptionMapper.",
       "item": [
         {
           "name": "404 - Game record not found",
-          "description": "GET a gameId with no <gameId>.txt in domain1/records. Expected: 404 {\"message\":\"Record not found.\"} via RecordNotFoundExceptionMapper.",
+          "description": "GET a gameId with no <gameId>.txt in domain1/records. Expected: 404 {\"msg\":\"Record not found.\"} via RecordNotFoundExceptionMapper.",
           "request": {
             "method": "GET",
             "header": [{ "key": "Accept", "value": "application/json" }],
@@ -158,7 +158,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('Status is 404', function () { pm.response.to.have.status(404); });",
-                  "pm.test('Message is Record not found.', function () { pm.expect(pm.response.json().message).to.eql('Record not found.'); });"
+                  "pm.test('Message is Record not found.', function () { pm.expect(pm.response.json().msg).to.eql('Record not found.'); });"
                 ]
               }
             }
@@ -166,7 +166,7 @@
         },
         {
           "name": "404 - Player record not found",
-          "description": "GET games of a playerId with no <playerId>.txt in domain1/records. Expected: 404 {\"message\":\"Record not found.\"} via RecordNotFoundExceptionMapper.",
+          "description": "GET games of a playerId with no <playerId>.txt in domain1/records. Expected: 404 {\"msg\":\"Record not found.\"} via RecordNotFoundExceptionMapper.",
           "request": {
             "method": "GET",
             "header": [{ "key": "Accept", "value": "application/json" }],
@@ -179,7 +179,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('Status is 404', function () { pm.response.to.have.status(404); });",
-                  "pm.test('Message is Record not found.', function () { pm.expect(pm.response.json().message).to.eql('Record not found.'); });"
+                  "pm.test('Message is Record not found.', function () { pm.expect(pm.response.json().msg).to.eql('Record not found.'); });"
                 ]
               }
             }
@@ -187,7 +187,7 @@
         },
         {
           "name": "400 - Missing location",
-          "description": "POST a move without the required location field. Expected: 400 {\"message\":\"Record could not be saved.\"} via ConstraintViolationExceptionMapper (@NotNull Integer).",
+          "description": "POST a move without the required location field. Expected: 400 {\"msg\":\"Record could not be saved.\"} via ConstraintViolationExceptionMapper (@NotNull Integer).",
           "request": {
             "method": "POST",
             "header": [
@@ -196,7 +196,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"gameId\": \"22222222-2222-3333-4444-555555555555\",\n  \"playerId\": \"aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee\",\n  \"symbol\": \"X\",\n  \"dateSave\": \"2026-12-16 12:00:00\"\n}",
+              "raw": "{\n  \"gameid\": \"22222222-2222-3333-4444-555555555555\",\n  \"playerid\": \"aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee\",\n  \"playername\": \"Alice\",\n  \"symbol\": \"X\",\n  \"datesave\": \"2026-12-16 12:00:00\"\n}",
               "options": { "raw": { "language": "json" } }
             },
             "url": "{{baseUrl}}/games/save"
@@ -208,7 +208,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('Status is 400', function () { pm.response.to.have.status(400); });",
-                  "pm.test('Message is Record could not be saved.', function () { pm.expect(pm.response.json().message).to.eql('Record could not be saved.'); });"
+                  "pm.test('Message is Record could not be saved.', function () { pm.expect(pm.response.json().msg).to.eql('Record could not be saved.'); });"
                 ]
               }
             }
@@ -216,7 +216,7 @@
         },
         {
           "name": "400 - Invalid symbol",
-          "description": "POST a move with symbol 'Z' instead of X or O. Expected: 400 {\"message\":\"Record could not be saved.\"} via ConstraintViolationExceptionMapper (@Pattern).",
+          "description": "POST a move with symbol 'Z' instead of X or O. Expected: 400 {\"msg\":\"Record could not be saved.\"} via ConstraintViolationExceptionMapper (@Pattern).",
           "request": {
             "method": "POST",
             "header": [
@@ -225,7 +225,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"gameId\": \"22222222-2222-3333-4444-555555555555\",\n  \"playerId\": \"aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee\",\n  \"symbol\": \"Z\",\n  \"location\": 1,\n  \"dateSave\": \"2026-12-16 12:00:00\"\n}",
+              "raw": "{\n  \"gameid\": \"22222222-2222-3333-4444-555555555555\",\n  \"playerid\": \"aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee\",\n  \"playername\": \"Alice\",\n  \"symbol\": \"Z\",\n  \"location\": 1,\n  \"datesave\": \"2026-12-16 12:00:00\"\n}",
               "options": { "raw": { "language": "json" } }
             },
             "url": "{{baseUrl}}/games/save"
@@ -237,7 +237,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('Status is 400', function () { pm.response.to.have.status(400); });",
-                  "pm.test('Message is Record could not be saved.', function () { pm.expect(pm.response.json().message).to.eql('Record could not be saved.'); });"
+                  "pm.test('Message is Record could not be saved.', function () { pm.expect(pm.response.json().msg).to.eql('Record could not be saved.'); });"
                 ]
               }
             }
@@ -245,7 +245,7 @@
         },
         {
           "name": "400 - Location out of range",
-          "description": "POST a move with location 99; the 3x3 grid accepts only 0-8. Expected: 400 {\"message\":\"Record could not be saved.\"} via ConstraintViolationExceptionMapper (@Max).",
+          "description": "POST a move with location 99; the 3x3 grid accepts only 0-8. Expected: 400 {\"msg\":\"Record could not be saved.\"} via ConstraintViolationExceptionMapper (@Max).",
           "request": {
             "method": "POST",
             "header": [
@@ -254,7 +254,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"gameId\": \"22222222-2222-3333-4444-555555555555\",\n  \"playerId\": \"aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee\",\n  \"symbol\": \"X\",\n  \"location\": 99,\n  \"dateSave\": \"2026-12-16 12:00:00\"\n}",
+              "raw": "{\n  \"gameid\": \"22222222-2222-3333-4444-555555555555\",\n  \"playerid\": \"aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee\",\n  \"playername\": \"Alice\",\n  \"symbol\": \"X\",\n  \"location\": 99,\n  \"datesave\": \"2026-12-16 12:00:00\"\n}",
               "options": { "raw": { "language": "json" } }
             },
             "url": "{{baseUrl}}/games/save"
@@ -266,7 +266,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('Status is 400', function () { pm.response.to.have.status(400); });",
-                  "pm.test('Message is Record could not be saved.', function () { pm.expect(pm.response.json().message).to.eql('Record could not be saved.'); });"
+                  "pm.test('Message is Record could not be saved.', function () { pm.expect(pm.response.json().msg).to.eql('Record could not be saved.'); });"
                 ]
               }
             }
@@ -274,7 +274,7 @@
         },
         {
           "name": "400 - Invalid UUID",
-          "description": "POST a move with gameId 'not-a-uuid'. Expected: 400 {\"message\":\"Record could not be saved.\"} via ConstraintViolationExceptionMapper (@Pattern).",
+          "description": "POST a move with gameId 'not-a-uuid'. Expected: 400 {\"msg\":\"Record could not be saved.\"} via ConstraintViolationExceptionMapper (@Pattern).",
           "request": {
             "method": "POST",
             "header": [
@@ -283,7 +283,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"gameId\": \"not-a-uuid\",\n  \"playerId\": \"aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee\",\n  \"symbol\": \"X\",\n  \"location\": 1,\n  \"dateSave\": \"2026-12-16 12:00:00\"\n}",
+              "raw": "{\n  \"gameid\": \"not-a-uuid\",\n  \"playerid\": \"aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee\",\n  \"playername\": \"Alice\",\n  \"symbol\": \"X\",\n  \"location\": 1,\n  \"datesave\": \"2026-12-16 12:00:00\"\n}",
               "options": { "raw": { "language": "json" } }
             },
             "url": "{{baseUrl}}/games/save"
@@ -295,15 +295,15 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('Status is 400', function () { pm.response.to.have.status(400); });",
-                  "pm.test('Message is Record could not be saved.', function () { pm.expect(pm.response.json().message).to.eql('Record could not be saved.'); });"
+                  "pm.test('Message is Record could not be saved.', function () { pm.expect(pm.response.json().msg).to.eql('Record could not be saved.'); });"
                 ]
               }
             }
           ]
         },
         {
-          "name": "400 - Invalid dateSave format",
-          "description": "POST a move with dateSave '12/16/2026' instead of yyyy-MM-dd HH:mm:ss. Expected: 400 {\"message\":\"Record could not be saved.\"} via ConstraintViolationExceptionMapper (@Pattern).",
+          "name": "400 - Invalid datesave format",
+          "description": "POST a move with datesave '12/16/2026' instead of yyyy-MM-dd HH:mm:ss. Expected: 400 {\"msg\":\"Record could not be saved.\"} via ConstraintViolationExceptionMapper (@Pattern).",
           "request": {
             "method": "POST",
             "header": [
@@ -312,7 +312,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"gameId\": \"22222222-2222-3333-4444-555555555555\",\n  \"playerId\": \"aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee\",\n  \"symbol\": \"X\",\n  \"location\": 1,\n  \"dateSave\": \"12/16/2026\"\n}",
+              "raw": "{\n  \"gameid\": \"22222222-2222-3333-4444-555555555555\",\n  \"playerid\": \"aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee\",\n  \"playername\": \"Alice\",\n  \"symbol\": \"X\",\n  \"location\": 1,\n  \"datesave\": \"12/16/2026\"\n}",
               "options": { "raw": { "language": "json" } }
             },
             "url": "{{baseUrl}}/games/save"
@@ -324,7 +324,36 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('Status is 400', function () { pm.response.to.have.status(400); });",
-                  "pm.test('Message is Record could not be saved.', function () { pm.expect(pm.response.json().message).to.eql('Record could not be saved.'); });"
+                  "pm.test('Message is Record could not be saved.', function () { pm.expect(pm.response.json().msg).to.eql('Record could not be saved.'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "400 - Invalid calendar date",
+          "description": "POST a move with datesave '2026-02-30 10:00:00'. The format is valid but February 30 is not a real date. Expected: 400 {\"msg\":\"Record could not be saved.\"} via the strict @AssertTrue calendar check.",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"gameid\": \"22222222-2222-3333-4444-555555555555\",\n  \"playerid\": \"aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee\",\n  \"playername\": \"Alice\",\n  \"symbol\": \"X\",\n  \"location\": 1,\n  \"datesave\": \"2026-02-30 10:00:00\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/games/save"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 400', function () { pm.response.to.have.status(400); });",
+                  "pm.test('Message is Record could not be saved.', function () { pm.expect(pm.response.json().msg).to.eql('Record could not be saved.'); });"
                 ]
               }
             }
@@ -332,7 +361,7 @@
         },
         {
           "name": "400 - Missing request body",
-          "description": "POST /games/save with no body. Expected: 400 {\"message\":\"The server ran into an unexpected exception.\"} — the @NotNull request-body violation preserves the 400 status but uses the generic mapper's error body.",
+          "description": "POST /games/save with no body. Expected: 400 {\"msg\":\"The server ran into an unexpected exception.\"} — the @NotNull request-body violation preserves the 400 status but uses the generic mapper's error body.",
           "request": {
             "method": "POST",
             "header": [
@@ -348,15 +377,15 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('Status is 400', function () { pm.response.to.have.status(400); });",
-                  "pm.test('Message is unexpected exception', function () { pm.expect(pm.response.json().message).to.eql('The server ran into an unexpected exception.'); });"
+                  "pm.test('Message is unexpected exception', function () { pm.expect(pm.response.json().msg).to.eql('The server ran into an unexpected exception.'); });"
                 ]
               }
             }
           ]
         },
         {
-          "name": "500 - Malformed JSON body",
-          "description": "POST an incomplete JSON body; JSON-B deserialization throws ProcessingException. Expected: 500 {\"message\":\"The server ran into an unexpected exception.\"} via UnexpectedExceptionMapper.",
+          "name": "400 - Malformed JSON body",
+          "description": "POST an incomplete JSON body; JSON-B deserialization throws ProcessingException. Expected: 400 {\"msg\":\"Record could not be saved.\"} via ProcessingExceptionMapper.",
           "request": {
             "method": "POST",
             "header": [
@@ -365,7 +394,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\"gameId\": ",
+              "raw": "{\"gameid\": ",
               "options": { "raw": { "language": "json" } }
             },
             "url": "{{baseUrl}}/games/save"
@@ -376,8 +405,8 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Status is 500', function () { pm.response.to.have.status(500); });",
-                  "pm.test('Message is unexpected exception', function () { pm.expect(pm.response.json().message).to.eql('The server ran into an unexpected exception.'); });"
+                  "pm.test('Status is 400', function () { pm.response.to.have.status(400); });",
+                  "pm.test('Message is Record could not be saved.', function () { pm.expect(pm.response.json().msg).to.eql('Record could not be saved.'); });"
                 ]
               }
             }
