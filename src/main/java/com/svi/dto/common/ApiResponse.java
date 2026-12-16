@@ -1,30 +1,30 @@
 package com.svi.dto.common;
 
 public class ApiResponse<T> {
-    private T data;
-    private String message;
+    private T list;
+    private String msg;
 
     public ApiResponse() {
     }
 
-    public ApiResponse(T data, String message) {
-        this.data = data;
-        this.message = message;
+    public ApiResponse(T list, String msg) {
+        this.list = list;
+        this.msg = msg;
     }
 
-    public T getData() {
-        return data;
+    public T getList() {
+        return list;
     }
 
-    public void setData(T data) {
-        this.data = data;
+    public void setList(T list) {
+        this.list = list;
     }
 
-    public String getMessage() {
-        return message;
+    public String getMsg() {
+        return msg;
     }
 
-    public void setMessage(String message) {
-        this.message = message;
+    public void setMsg(String msg) {
+        this.msg = msg;
     }
 }

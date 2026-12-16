@@ -1,20 +1,20 @@
 package com.svi.dto.response;
 
 public class ErrorResponse {
-    private String message;
+    private String msg;
 
     public ErrorResponse() {
     }
 
-    public ErrorResponse(String message) {
-        this.message = message;
+    public ErrorResponse(String msg) {
+        this.msg = msg;
     }
 
-    public String getMessage() {
-        return message;
+    public String getMsg() {
+        return msg;
     }
 
-    public void setMessage(String message) {
-        this.message = message;
+    public void setMsg(String msg) {
+        this.msg = msg;
     }
 }
