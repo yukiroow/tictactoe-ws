@@ -3,10 +3,8 @@ package com.svi.service.impl;
 import com.svi.constant.ErrorMessage;
 import com.svi.constant.SuccessMessage;
 import com.svi.dto.response.GameResponse;
-import com.svi.dto.response.PlayerGamesResponse;
 import com.svi.dto.response.SaveMoveResponse;
 import com.svi.mapper.item.MoveItemMapper;
-import com.svi.mapper.item.PlayerGameItemMapper;
 import com.svi.model.Game;
 import com.svi.model.Move;
 import com.svi.model.Player;
@@ -23,28 +21,19 @@ public class GameServiceImpl implements GameService {
     private final GameRepository gameRepository;
     private final PlayerRepository playerRepository;
     private final MoveItemMapper moveItemMapper;
-    private final PlayerGameItemMapper playerGameItemMapper;
 
     @Inject
     public GameServiceImpl(GameRepository gameRepository, PlayerRepository playerRepository,
-                           MoveItemMapper moveItemMapper, PlayerGameItemMapper playerGameItemMapper) {
+                           MoveItemMapper moveItemMapper) {
         this.gameRepository = gameRepository;
         this.playerRepository = playerRepository;
         this.moveItemMapper = moveItemMapper;
-        this.playerGameItemMapper = playerGameItemMapper;
     }
 
     @Override
     public GameResponse getGame(UUID gameId) {
         Game game = gameRepository.getGame(gameId);
         return new GameResponse(moveItemMapper.toMoveItems(game), SuccessMessage.RECORDS_FOUND);
-    }
-
-    @Override
-    public PlayerGamesResponse getPlayerGames(UUID playerId) {
-        return new PlayerGamesResponse(
-                playerGameItemMapper.toPlayerGameItems(playerRepository.getPlayerGames(playerId)),
-                SuccessMessage.RECORDS_FOUND);
     }
 
     @Override

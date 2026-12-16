@@ -1,6 +1,5 @@
 package com.svi.controller;
 
-import com.svi.service.GameService;
 import com.svi.service.PlayerService;
 
 import javax.inject.Inject;
@@ -15,12 +14,10 @@ import java.util.UUID;
 @Path("/v1/players")
 public class PlayerController {
     private final PlayerService playerService;
-    private final GameService gameService;
 
     @Inject
-    public PlayerController(PlayerService playerService, GameService gameService) {
+    public PlayerController(PlayerService playerService) {
         this.playerService = playerService;
-        this.gameService = gameService;
     }
 
     @GET
@@ -33,6 +30,6 @@ public class PlayerController {
     @Path("/{playerid}/games")
     @Produces(MediaType.APPLICATION_JSON)
     public Response getPlayerGames(@PathParam("playerid") UUID playerid) {
-        return Response.ok(gameService.getPlayerGames(playerid)).build();
+        return Response.ok(playerService.getPlayerGames(playerid)).build();
     }
 }
