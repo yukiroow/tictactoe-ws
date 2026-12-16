@@ -1,6 +1,8 @@
 package com.svi.config;
 
 import com.svi.constant.ErrorMessage;
+import com.svi.exceptions.RecordReadException;
+import com.svi.exceptions.RecordWriteException;
 
 import javax.enterprise.context.ApplicationScoped;
 import javax.servlet.ServletContext;
@@ -55,6 +57,24 @@ public class AppConfig {
 
     public void ensureRecordsDirectory() throws IOException {
         Files.createDirectories(getRecordsPath());
+    }
+
+    public void ensureRecordsDirectoryForRead() {
+        try {
+            ensureRecordsDirectory();
+        } catch (IOException e) {
+            throw new RecordReadException(String.format(ErrorMessage.RECORDS_DIRECTORY_CREATE_FAILED,
+                    getRecordsPath()), e);
+        }
+    }
+
+    public void ensureRecordsDirectoryForWrite() {
+        try {
+            ensureRecordsDirectory();
+        } catch (IOException e) {
+            throw new RecordWriteException(String.format(ErrorMessage.RECORDS_DIRECTORY_CREATE_FAILED,
+                    getRecordsPath()), e);
+        }
     }
 
     public boolean isOriginAllowed(String origin) {

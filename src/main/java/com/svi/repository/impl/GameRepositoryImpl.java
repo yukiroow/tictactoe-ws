@@ -40,12 +40,7 @@ public class GameRepositoryImpl implements GameRepository {
         Path filePath = appConfig.getRecordsPath()
                 .resolve(gameId.toString() + AppConfig.FILE_EXTENSION);
 
-        try {
-            appConfig.ensureRecordsDirectory();
-        } catch (IOException e) {
-            throw new RecordReadException(String.format(ErrorMessage.RECORDS_DIRECTORY_CREATE_FAILED,
-                    appConfig.getRecordsPath()), e);
-        }
+        appConfig.ensureRecordsDirectoryForRead();
 
         if (!Files.exists(filePath)) {
             throw new RecordNotFoundException(String.format(ErrorMessage.GAME_RECORD_NOT_FOUND, filePath));
@@ -74,8 +69,8 @@ public class GameRepositoryImpl implements GameRepository {
                 String.valueOf(gameMove.getMoveLocation()),
                 gameMove.getDateSave().format(DateTimeFormat.RECORD_FORMATTER));
 
+        appConfig.ensureRecordsDirectoryForWrite();
         try {
-            appConfig.ensureRecordsDirectory();
             if (Files.notExists(filePath)) {
                 Files.createFile(filePath);
             }
