@@ -75,7 +75,8 @@ public class GameRepositoryImpl implements GameRepository {
         Path filePath = Objects.requireNonNull(appConfig).getRecordsPath()
                 .resolve(gameId.toString() + AppConfig.FILE_EXTENSION);
         String record = String.join(",", gameId.toString(), player.getPlayerId().toString(),
-                gameMove.getSymbol().toString(), String.valueOf(gameMove.getMoveLocation()),
+                player.getPlayerName(), gameMove.getSymbol().toString(),
+                String.valueOf(gameMove.getMoveLocation()),
                 gameMove.getDateSave().format(DateTimeFormat.RECORD_FORMATTER));
 
         try {
@@ -96,7 +97,7 @@ public class GameRepositoryImpl implements GameRepository {
 
     private Move parseRawMove(UUID gameId, String rawGame) {
         String[] fields = rawGame.split(",", -1);
-        if (fields.length != 5) {
+        if (fields.length != 6) {
             throw new RecordReadException(String.format(ErrorMessage.INVALID_FIELD_COUNT, fields.length));
         }
 
@@ -107,11 +108,12 @@ public class GameRepositoryImpl implements GameRepository {
             }
 
             UUID playerId = UUID.fromString(fields[1].trim());
-            MoveSymbol symbol = MoveSymbol.valueOf(fields[2].trim());
-            int location = Integer.parseInt(fields[3].trim());
-            LocalDateTime dateSave = LocalDateTime.parse(fields[4].trim(), DateTimeFormat.RECORD_FORMATTER);
+            String playerName = fields[2].trim();
+            MoveSymbol symbol = MoveSymbol.valueOf(fields[3].trim());
+            int location = Integer.parseInt(fields[4].trim());
+            LocalDateTime dateSave = LocalDateTime.parse(fields[5].trim(), DateTimeFormat.RECORD_FORMATTER);
 
-            return new Move(new Player(playerId), symbol, location, dateSave);
+            return new Move(new Player(playerId, playerName), symbol, location, dateSave);
         } catch (IllegalArgumentException | DateTimeParseException e) {
             throw new RecordReadException(String.format(ErrorMessage.INVALID_MOVE_RECORD, rawGame), e);
         }
