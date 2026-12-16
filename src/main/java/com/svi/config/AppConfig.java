@@ -22,10 +22,8 @@ public class AppConfig {
             throw new IllegalStateException(ErrorMessage.UNEXPECTED_EXCEPTION);
         }
 
-        String corsAllowedOrigins = context.getInitParameter("corsAllowedOrigins");
-        corsConfig = new CorsConfig(corsAllowedOrigins);
-        String recordsPath = context.getInitParameter("recordsPath");
-        recordConfig = new RecordConfig(recordsPath);
+        corsConfig = new CorsConfig(requiredInitParameter(context, "corsAllowedOrigins"));
+        recordConfig = new RecordConfig(requiredInitParameter(context, "recordsPath"));
 
         context.setAttribute(CONTEXT_ATTRIBUTE_NAME, this);
         try {
@@ -34,6 +32,14 @@ public class AppConfig {
             String message = String.format(ErrorMessage.RECORDS_DIRECTORY_CREATE_FAILED, getRecordsPath());
             throw new IllegalStateException(message, e);
         }
+    }
+
+    private String requiredInitParameter(ServletContext context, String name) {
+        String value = context.getInitParameter(name);
+        if (value == null || value.trim().isEmpty()) {
+            throw new IllegalStateException(String.format(ErrorMessage.MISSING_CONFIG_PARAMETER, name));
+        }
+        return value;
     }
 
     public Path getRecordsPath() {
