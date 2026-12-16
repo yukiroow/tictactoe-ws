@@ -8,7 +8,7 @@ import com.svi.model.Player;
 import java.util.UUID;
 
 public interface GameService {
-    GameResponse getGame(UUID gameId);
+    GameResponse getGame(UUID gameId, int page, int limit);
 
     SaveMoveResponse saveMove(UUID gameId, Player player, Move move);
 }

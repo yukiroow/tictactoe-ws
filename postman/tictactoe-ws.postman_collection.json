@@ -43,7 +43,7 @@
           "request": {
             "method": "GET",
             "header": [{ "key": "Accept", "value": "application/json" }],
-            "url": "{{baseUrl}}/players"
+            "url": "{{baseUrl}}/players?page=1&limit=10"
           },
           "event": [
             {
@@ -53,7 +53,9 @@
                 "exec": [
                   "pm.test('Status is 200', function () { pm.response.to.have.status(200); });",
                   "pm.test('Message is Records found.', function () { pm.expect(pm.response.json().msg).to.eql('Records found.'); });",
-                  "pm.test('data is an array', function () { pm.expect(pm.response.json().list).to.be.an('array'); });"
+                  "pm.test('data is an array', function () { pm.expect(pm.response.json().list).to.be.an('array'); });",
+                  "pm.test('Page is 1', function () { pm.expect(pm.response.json().page).to.eql(1); });",
+                  "pm.test('Total is a number', function () { pm.expect(pm.response.json().total).to.be.a('number'); });"
                 ]
               }
             }
@@ -65,7 +67,7 @@
           "request": {
             "method": "GET",
             "header": [{ "key": "Accept", "value": "application/json" }],
-            "url": "{{baseUrl}}/players/aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee/games"
+            "url": "{{baseUrl}}/players/aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee/games?page=1&limit=10"
           },
           "event": [
             {
@@ -75,7 +77,9 @@
                 "exec": [
                   "pm.test('Status is 200', function () { pm.response.to.have.status(200); });",
                   "pm.test('Message is Records found.', function () { pm.expect(pm.response.json().msg).to.eql('Records found.'); });",
-                  "pm.test('data is an array', function () { pm.expect(pm.response.json().list).to.be.an('array'); });"
+                  "pm.test('data is an array', function () { pm.expect(pm.response.json().list).to.be.an('array'); });",
+                  "pm.test('Page is 1', function () { pm.expect(pm.response.json().page).to.eql(1); });",
+                  "pm.test('Total is a number', function () { pm.expect(pm.response.json().total).to.be.a('number'); });"
                 ]
               }
             }
@@ -92,7 +96,7 @@
           "request": {
             "method": "GET",
             "header": [{ "key": "Accept", "value": "application/json" }],
-            "url": "{{baseUrl}}/games/11111111-2222-3333-4444-555555555555"
+            "url": "{{baseUrl}}/games/11111111-2222-3333-4444-555555555555?page=1&limit=10"
           },
           "event": [
             {
@@ -102,7 +106,9 @@
                 "exec": [
                   "pm.test('Status is 200', function () { pm.response.to.have.status(200); });",
                   "pm.test('Message is Records found.', function () { pm.expect(pm.response.json().msg).to.eql('Records found.'); });",
-                  "pm.test('data is an array', function () { pm.expect(pm.response.json().list).to.be.an('array'); });"
+                  "pm.test('data is an array', function () { pm.expect(pm.response.json().list).to.be.an('array'); });",
+                  "pm.test('Page is 1', function () { pm.expect(pm.response.json().page).to.eql(1); });",
+                  "pm.test('Total is a number', function () { pm.expect(pm.response.json().total).to.be.a('number'); });"
                 ]
               }
             }
@@ -395,6 +401,27 @@
               "options": { "raw": { "language": "json" } }
             },
             "url": "{{baseUrl}}/games/save"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 400', function () { pm.response.to.have.status(400); });",
+                  "pm.test('Message is Record could not be saved.', function () { pm.expect(pm.response.json().msg).to.eql('Record could not be saved.'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "400 - Invalid pagination parameters",
+          "description": "GET /players with page=0. Pagination starts at page 1. Expected: 400 {\"msg\":\"Record could not be saved.\"} via ConstraintViolationExceptionMapper.",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": "{{baseUrl}}/players?page=0&limit=10"
           },
           "event": [
             {

@@ -58,6 +58,7 @@ e35f5f93-51f7-4854-af72-fccc6f13bb55
 - Authorization: none.
 - Every response body contains a `msg` field. When a call fails, the web application shows the UI msg listed for that status code.
 - Path parameters `gameid` and `playerid` must be UUIDs. A malformed UUID cannot address a resource and returns HTTP 404 with `{"msg": "The server ran into an unexpected exception."}`; a well-formed UUID with no matching record returns HTTP 404 with `{"msg": "Record not found."}`. This is the JAX-RS default conversion behaviour and is intentional.
+- List endpoints are paginated with the query parameters `page` (default `1`) and `limit` (default `10`). `page` starts at 1. List responses append `page` (the requested page) and `total` (the number of items before pagination) metadata to the response wrapper alongside `list` and `msg`. A `page` or `limit` below 1 returns HTTP 400 with `{"msg": "Record could not be saved."}`.
 
 ### Endpoint Summary
 
@@ -140,6 +141,7 @@ Request
 |----------------|-------------------------------------------|
 | Header         | `Accept: application/json`                |
 | Path parameter | `playerid` (text, UUID): ID of the player |
+| Query parameters | `page` (default `1`), `limit` (default `10`) |
 | Request body   | None                                      |
 
 Responses
@@ -163,14 +165,16 @@ Example 200 response body
       "gameid": "0c6a4e2b-7d9f-4b1e-8a3c-5f2e9d7b6a14"
     }
   ],
-  "msg": "Records found."
+  "msg": "Records found.",
+  "page": 1,
+  "total": 2
 }
 ```
 
 Process
 
 1. Using `playerid`, check the `/records` folder for a file named `<playerid>.txt`. If it does not exist, return 404.
-2. Read the contents of `<playerid>.txt` and return them as JSON in the format shown above.
+2. Read the contents of `<playerid>.txt`, apply the `page`/`limit` slice, and return them as JSON in the format shown above (`total` is the full count before slicing).
 
 ### 3.3 Get Game Details
 
@@ -188,6 +192,7 @@ Request
 |----------------|---------------------------------------|
 | Header         | `Accept: application/json`            |
 | Path parameter | `gameid` (text, UUID): ID of the game |
+| Query parameters | `page` (default `1`), `limit` (default `10`) |
 | Request body   | None                                  |
 
 Responses
@@ -221,14 +226,16 @@ Example 200 response body
       "datesave": "2021-11-11 01:00:05"
     }
   ],
-  "msg": "Records found."
+  "msg": "Records found.",
+  "page": 1,
+  "total": 2
 }
 ```
 
 Process
 
 1. Using `gameid`, check the `/records` folder for a file named `<gameid>.txt`. If it does not exist, return 404.
-2. Read the contents of `<gameid>.txt` and return them as JSON in the format shown above.
+2. Read the contents of `<gameid>.txt`, apply the `page`/`limit` slice, and return them as JSON in the format shown above (`total` is the full count before slicing).
 
 ## 4. Web Application Requirements
 

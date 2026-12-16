@@ -1,15 +1,19 @@
 package com.svi.service.impl;
 
 import com.svi.constant.SuccessMessage;
+import com.svi.dto.item.PlayerGameItem;
+import com.svi.dto.item.PlayerItem;
 import com.svi.dto.response.AllPlayersResponse;
 import com.svi.dto.response.PlayerGamesResponse;
 import com.svi.mapper.item.PlayerGameItemMapper;
 import com.svi.mapper.item.PlayerItemMapper;
 import com.svi.repository.PlayerRepository;
 import com.svi.service.PlayerService;
+import com.svi.util.Pagination;
 
 import javax.enterprise.context.ApplicationScoped;
 import javax.inject.Inject;
+import java.util.List;
 import java.util.UUID;
 
 @ApplicationScoped
@@ -27,16 +31,23 @@ public class PlayerServiceImpl implements PlayerService {
     }
 
     @Override
-    public AllPlayersResponse getPlayers() {
+    public AllPlayersResponse getPlayers(int page, int limit) {
+        List<PlayerItem> players = playerItemMapper.toPlayerItems(playerRepository.getPlayers());
         return new AllPlayersResponse(
-                playerItemMapper.toPlayerItems(playerRepository.getPlayers()),
-                SuccessMessage.RECORDS_FOUND);
+                Pagination.page(players, page, limit),
+                SuccessMessage.RECORDS_FOUND,
+                page,
+                players.size());
     }
 
     @Override
-    public PlayerGamesResponse getPlayerGames(UUID playerId) {
+    public PlayerGamesResponse getPlayerGames(UUID playerId, int page, int limit) {
+        List<PlayerGameItem> games = playerGameItemMapper.toPlayerGameItems(
+                playerRepository.getPlayerGames(playerId));
         return new PlayerGamesResponse(
-                playerGameItemMapper.toPlayerGameItems(playerRepository.getPlayerGames(playerId)),
-                SuccessMessage.RECORDS_FOUND);
+                Pagination.page(games, page, limit),
+                SuccessMessage.RECORDS_FOUND,
+                page,
+                games.size());
     }
 }

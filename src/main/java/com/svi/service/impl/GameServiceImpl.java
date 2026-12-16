@@ -4,6 +4,7 @@ import com.svi.constant.ErrorMessage;
 import com.svi.constant.SuccessMessage;
 import com.svi.dto.response.GameResponse;
 import com.svi.dto.response.SaveMoveResponse;
+import com.svi.dto.item.MoveItem;
 import com.svi.mapper.item.MoveItemMapper;
 import com.svi.model.Game;
 import com.svi.model.Move;
@@ -11,9 +12,11 @@ import com.svi.model.Player;
 import com.svi.repository.GameRepository;
 import com.svi.repository.PlayerRepository;
 import com.svi.service.GameService;
+import com.svi.util.Pagination;
 
 import javax.enterprise.context.ApplicationScoped;
 import javax.inject.Inject;
+import java.util.List;
 import java.util.UUID;
 
 @ApplicationScoped
@@ -31,9 +34,14 @@ public class GameServiceImpl implements GameService {
     }
 
     @Override
-    public GameResponse getGame(UUID gameId) {
+    public GameResponse getGame(UUID gameId, int page, int limit) {
         Game game = gameRepository.getGame(gameId);
-        return new GameResponse(moveItemMapper.toMoveItems(game), SuccessMessage.RECORDS_FOUND);
+        List<MoveItem> moves = moveItemMapper.toMoveItems(game);
+        return new GameResponse(
+                Pagination.page(moves, page, limit),
+                SuccessMessage.RECORDS_FOUND,
+                page,
+                moves.size());
     }
 
     @Override

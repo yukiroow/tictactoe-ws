@@ -9,7 +9,7 @@ public class GameResponse extends ApiResponse<List<MoveItem>> {
     public GameResponse() {
     }
 
-    public GameResponse(List<MoveItem> data, String message) {
-        super(data, message);
+    public GameResponse(List<MoveItem> list, String msg, int page, int total) {
+        super(list, msg, page, total);
     }
 }

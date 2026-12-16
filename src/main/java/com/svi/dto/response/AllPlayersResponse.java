@@ -9,7 +9,7 @@ public class AllPlayersResponse extends ApiResponse<List<PlayerItem>> {
     public AllPlayersResponse() {
     }
 
-    public AllPlayersResponse(List<PlayerItem> data, String message) {
-        super(data, message);
+    public AllPlayersResponse(List<PlayerItem> list, String msg, int page, int total) {
+        super(list, msg, page, total);
     }
 }

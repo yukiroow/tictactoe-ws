@@ -6,7 +6,7 @@ import com.svi.dto.response.PlayerGamesResponse;
 import java.util.UUID;
 
 public interface PlayerService {
-    AllPlayersResponse getPlayers();
+    AllPlayersResponse getPlayers(int page, int limit);
 
-    PlayerGamesResponse getPlayerGames(UUID playerId);
+    PlayerGamesResponse getPlayerGames(UUID playerId, int page, int limit);
 }
