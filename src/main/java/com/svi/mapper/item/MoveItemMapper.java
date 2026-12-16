@@ -1,4 +1,4 @@
-package com.svi.mapper;
+package com.svi.mapper.item;
 
 import com.svi.constant.DateTimeFormat;
 import com.svi.dto.item.MoveItem;

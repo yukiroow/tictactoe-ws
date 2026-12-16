@@ -1,4 +1,4 @@
-package com.svi.mapper;
+package com.svi.mapper.request;
 
 import com.svi.constant.DateTimeFormat;
 import com.svi.dto.request.SaveMoveRequest;

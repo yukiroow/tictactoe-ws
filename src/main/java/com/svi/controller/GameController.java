@@ -1,7 +1,7 @@
 package com.svi.controller;
 
 import com.svi.dto.request.SaveMoveRequest;
-import com.svi.mapper.SaveMoveRequestMapper;
+import com.svi.mapper.request.SaveMoveRequestMapper;
 import com.svi.service.GameService;
 
 import javax.inject.Inject;

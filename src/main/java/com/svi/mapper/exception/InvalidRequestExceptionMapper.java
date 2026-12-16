@@ -1,4 +1,4 @@
-package com.svi.exceptions.mapper;
+package com.svi.mapper.exception;
 
 import com.svi.constant.ErrorMessage;
 import com.svi.dto.response.ErrorResponse;

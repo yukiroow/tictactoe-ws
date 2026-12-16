@@ -2,7 +2,7 @@ package com.svi.service.impl;
 
 import com.svi.constant.SuccessMessage;
 import com.svi.dto.response.AllPlayersResponse;
-import com.svi.mapper.PlayerItemMapper;
+import com.svi.mapper.item.PlayerItemMapper;
 import com.svi.repository.PlayerRepository;
 import com.svi.service.PlayerService;
 
