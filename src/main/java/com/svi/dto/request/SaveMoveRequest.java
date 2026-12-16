@@ -2,6 +2,7 @@ package com.svi.dto.request;
 
 import javax.validation.constraints.Max;
 import javax.validation.constraints.Min;
+import javax.validation.constraints.NotBlank;
 import javax.validation.constraints.NotNull;
 import javax.validation.constraints.Pattern;
 
@@ -16,6 +17,9 @@ public class SaveMoveRequest {
     @NotNull
     @Pattern(regexp = UUID_PATTERN)
     private String playerId;
+
+    @NotBlank
+    private String playerName;
 
     @NotNull
     @Pattern(regexp = "[XO]")
@@ -47,6 +51,14 @@ public class SaveMoveRequest {
 
     public void setPlayerId(String playerId) {
         this.playerId = playerId;
+    }
+
+    public String getPlayerName() {
+        return playerName;
+    }
+
+    public void setPlayerName(String playerName) {
+        this.playerName = playerName;
     }
 
     public String getSymbol() {

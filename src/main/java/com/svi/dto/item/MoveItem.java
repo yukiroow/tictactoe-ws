@@ -3,6 +3,7 @@ package com.svi.dto.item;
 public class MoveItem {
     private String gameId;
     private String playerId;
+    private String playerName;
     private String symbol;
     private int location;
     private String dateSave;
@@ -10,9 +11,10 @@ public class MoveItem {
     public MoveItem() {
     }
 
-    public MoveItem(String gameId, String playerId, String symbol, int location, String dateSave) {
+    public MoveItem(String gameId, String playerId, String playerName, String symbol, int location, String dateSave) {
         this.gameId = gameId;
         this.playerId = playerId;
+        this.playerName = playerName;
         this.symbol = symbol;
         this.location = location;
         this.dateSave = dateSave;
@@ -32,6 +34,14 @@ public class MoveItem {
 
     public void setPlayerId(String playerId) {
         this.playerId = playerId;
+    }
+
+    public String getPlayerName() {
+        return playerName;
+    }
+
+    public void setPlayerName(String playerName) {
+        this.playerName = playerName;
     }
 
     public String getSymbol() {

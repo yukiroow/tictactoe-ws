@@ -16,6 +16,7 @@ public class MoveItemMapper {
         return new MoveItem(
                 gameId.toString(),
                 move.getPlayer().getPlayerId().toString(),
+                move.getPlayer().getPlayerName(),
                 move.getSymbol().name(),
                 move.getMoveLocation(),
                 move.getDateSave().format(DateTimeFormat.RECORD_FORMATTER));

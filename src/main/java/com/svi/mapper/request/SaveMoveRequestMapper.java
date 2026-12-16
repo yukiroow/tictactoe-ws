@@ -18,7 +18,7 @@ public class SaveMoveRequestMapper {
     }
 
     public Player toPlayer(SaveMoveRequest request) {
-        return new Player(UUID.fromString(request.getPlayerId()));
+        return new Player(UUID.fromString(request.getPlayerId()), request.getPlayerName());
     }
 
     public Move toMove(SaveMoveRequest request) {
