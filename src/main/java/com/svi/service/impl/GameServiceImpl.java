@@ -16,7 +16,6 @@ import com.svi.service.GameService;
 
 import javax.enterprise.context.ApplicationScoped;
 import javax.inject.Inject;
-import java.util.Objects;
 import java.util.UUID;
 
 @ApplicationScoped
@@ -25,13 +24,6 @@ public class GameServiceImpl implements GameService {
     private final PlayerRepository playerRepository;
     private final MoveItemMapper moveItemMapper;
     private final PlayerGameItemMapper playerGameItemMapper;
-
-    public GameServiceImpl() {
-        this.gameRepository = null;
-        this.playerRepository = null;
-        this.moveItemMapper = null;
-        this.playerGameItemMapper = null;
-    }
 
     @Inject
     public GameServiceImpl(GameRepository gameRepository, PlayerRepository playerRepository,
@@ -44,26 +36,21 @@ public class GameServiceImpl implements GameService {
 
     @Override
     public GameResponse getGame(UUID gameId) {
-        Game game = Objects.requireNonNull(gameRepository).getGame(gameId);
-        return new GameResponse(Objects.requireNonNull(moveItemMapper).toMoveItems(game),
-                SuccessMessage.RECORDS_FOUND);
+        Game game = gameRepository.getGame(gameId);
+        return new GameResponse(moveItemMapper.toMoveItems(game), SuccessMessage.RECORDS_FOUND);
     }
 
     @Override
     public PlayerGamesResponse getPlayerGames(UUID playerId) {
         return new PlayerGamesResponse(
-                Objects.requireNonNull(playerGameItemMapper)
-                        .toPlayerGameItems(Objects.requireNonNull(playerRepository)
-                                .getPlayerGames(playerId)),
+                playerGameItemMapper.toPlayerGameItems(playerRepository.getPlayerGames(playerId)),
                 SuccessMessage.RECORDS_FOUND);
     }
 
     @Override
     public SaveMoveResponse saveMove(UUID gameId, Player player, Move move) {
-        boolean gameSaved = Objects.requireNonNull(gameRepository)
-                .saveGameMove(gameId, player, move);
-        boolean playerSaved = Objects.requireNonNull(playerRepository)
-                .savePlayerGame(player.getPlayerId(), gameId);
+        boolean gameSaved = gameRepository.saveGameMove(gameId, player, move);
+        boolean playerSaved = playerRepository.savePlayerGame(player.getPlayerId(), gameId);
         return new SaveMoveResponse(gameSaved && playerSaved
                 ? SuccessMessage.RECORD_SAVED
                 : ErrorMessage.RECORD_COULD_NOT_BE_SAVED);

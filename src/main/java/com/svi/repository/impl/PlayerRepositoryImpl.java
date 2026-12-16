@@ -23,10 +23,6 @@ import java.util.stream.Stream;
 public class PlayerRepositoryImpl implements PlayerRepository {
     private final AppConfig appConfig;
 
-    public PlayerRepositoryImpl() {
-        this.appConfig = null;
-    }
-
     @Inject
     public PlayerRepositoryImpl(AppConfig appConfig) {
         this.appConfig = appConfig;
@@ -37,10 +33,10 @@ public class PlayerRepositoryImpl implements PlayerRepository {
         List<Player> players = new ArrayList<>();
 
         try {
-            Objects.requireNonNull(appConfig).ensureRecordsDirectory();
+            appConfig.ensureRecordsDirectory();
         } catch (IOException e) {
             throw new RecordReadException(String.format(ErrorMessage.RECORDS_DIRECTORY_CREATE_FAILED,
-                    Objects.requireNonNull(appConfig).getRecordsPath()), e);
+                    appConfig.getRecordsPath()), e);
         }
 
         try (Stream<Path> files = Files.list(appConfig.getRecordsPath())) {
@@ -59,7 +55,7 @@ public class PlayerRepositoryImpl implements PlayerRepository {
 
     @Override
     public List<UUID> getPlayerGames(UUID playerId) {
-        Path filePath = Objects.requireNonNull(appConfig).getRecordsPath()
+        Path filePath = appConfig.getRecordsPath()
                 .resolve(playerId.toString() + AppConfig.FILE_EXTENSION);
 
         try {
@@ -93,7 +89,7 @@ public class PlayerRepositoryImpl implements PlayerRepository {
 
     @Override
     public boolean savePlayerGame(UUID playerId, UUID gameId) {
-        Path filePath = Objects.requireNonNull(appConfig).getRecordsPath()
+        Path filePath = appConfig.getRecordsPath()
                 .resolve(playerId.toString() + AppConfig.FILE_EXTENSION);
 
         List<UUID> existingGames;

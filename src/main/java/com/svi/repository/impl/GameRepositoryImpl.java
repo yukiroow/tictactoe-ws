@@ -24,16 +24,11 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 import java.util.UUID;
 
 @ApplicationScoped
 public class GameRepositoryImpl implements GameRepository {
     private final AppConfig appConfig;
-
-    public GameRepositoryImpl() {
-        this.appConfig = null;
-    }
 
     @Inject
     public GameRepositoryImpl(AppConfig appConfig) {
@@ -42,7 +37,7 @@ public class GameRepositoryImpl implements GameRepository {
 
     @Override
     public Game getGame(UUID gameId) {
-        Path filePath = Objects.requireNonNull(appConfig).getRecordsPath()
+        Path filePath = appConfig.getRecordsPath()
                 .resolve(gameId.toString() + AppConfig.FILE_EXTENSION);
 
         try {
@@ -72,7 +67,7 @@ public class GameRepositoryImpl implements GameRepository {
 
     @Override
     public boolean saveGameMove(UUID gameId, Player player, Move gameMove) {
-        Path filePath = Objects.requireNonNull(appConfig).getRecordsPath()
+        Path filePath = appConfig.getRecordsPath()
                 .resolve(gameId.toString() + AppConfig.FILE_EXTENSION);
         String record = String.join(",", gameId.toString(), player.getPlayerId().toString(),
                 player.getPlayerName(), gameMove.getSymbol().toString(),
