@@ -9,7 +9,6 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.util.Set;
 
 @ApplicationScoped
 public class AppConfig {
@@ -44,10 +43,6 @@ public class AppConfig {
             return Paths.get(externalRecordsPath);
         }
         return Paths.get(recordsPath == null ? "records" : recordsPath);
-    }
-
-    public Set<String> getAllowedOrigins() {
-        return corsConfig().getAllowedOrigins();
     }
 
     public boolean isOriginAllowed(String origin) {
