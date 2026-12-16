@@ -20,10 +20,13 @@ public class AppConfig {
     private String recordsPath;
 
     private volatile CorsConfig corsConfig;
+    private volatile RecordConfig recordConfig;
 
     public synchronized void init(ServletContext context) {
         String corsConfigPath = context == null ? null : context.getInitParameter("corsConfigPath");
         corsConfig = new CorsConfig(corsConfigPath);
+        String recordsConfigPath = context == null ? null : context.getInitParameter("recordsConfigPath");
+        recordConfig = new RecordConfig(recordsConfigPath);
         if (context != null) {
             context.setAttribute(CONTEXT_ATTRIBUTE_NAME, this);
         }
@@ -36,7 +39,7 @@ public class AppConfig {
     }
 
     public Path getRecordsPath() {
-        String externalRecordsPath = corsConfig().getRecordsPath();
+        String externalRecordsPath = recordConfig().getRecordsPath();
         if (externalRecordsPath != null) {
             return Paths.get(externalRecordsPath);
         }
@@ -53,6 +56,19 @@ public class AppConfig {
 
     public void ensureRecordsDirectory() throws IOException {
         Files.createDirectories(getRecordsPath());
+    }
+
+    private RecordConfig recordConfig() {
+        RecordConfig current = recordConfig;
+        if (current == null) {
+            synchronized (this) {
+                if (recordConfig == null) {
+                    recordConfig = new RecordConfig(null);
+                }
+                current = recordConfig;
+            }
+        }
+        return current;
     }
 
     private CorsConfig corsConfig() {

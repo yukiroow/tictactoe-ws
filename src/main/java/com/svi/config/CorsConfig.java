@@ -13,10 +13,8 @@ import java.util.Set;
 public class CorsConfig {
     private static final String SYSTEM_PROPERTY = "cors.config.path";
     private static final String ORIGINS_KEY = "allowed.origins";
-    private static final String RECORDS_PATH_KEY = "records.path";
 
     private final Set<String> allowedOrigins;
-    private final String recordsPath;
 
     public CorsConfig() {
         this(null);
@@ -25,15 +23,10 @@ public class CorsConfig {
     public CorsConfig(String externalPathOverride) {
         Properties properties = loadProperties(resolveExternalPath(externalPathOverride));
         allowedOrigins = parseOrigins(properties.getProperty(ORIGINS_KEY));
-        recordsPath = parseRecordsPath(properties.getProperty(RECORDS_PATH_KEY));
     }
 
     public Set<String> getAllowedOrigins() {
         return allowedOrigins;
-    }
-
-    public String getRecordsPath() {
-        return recordsPath;
     }
 
     public boolean isAllowed(String origin) {
@@ -93,12 +86,5 @@ public class CorsConfig {
             }
         }
         return Collections.unmodifiableSet(origins);
-    }
-
-    private String parseRecordsPath(String value) {
-        if (value == null || value.trim().isEmpty()) {
-            return null;
-        }
-        return value.trim();
     }
 }
