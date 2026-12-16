@@ -2,13 +2,13 @@
 
 This repository contains my JAX RS Java EE 8 REST API implementation for the Webservices training module.
 
-
 ## Getting Started
 
 1. Clone Repository
 ```shell
 git clone https://github.com/yukiroow/tictactoe-ws.git
 ```
+
 2. Build and Package the project
 ```shell
 mvn clean package
@@ -24,10 +24,10 @@ asadmin deploy target/tictactoe-ws-1.0.0.war
 
 Runtime configuration is read from `src/main/webapp/WEB-INF/web.xml` at startup (there are no `.properties` files):
 
-- `corsAllowedOrigins` — comma-separated list of allowed origins.
-- `recordsPath` — flat-file directory. Relative values resolve against the Payara instance root (`domain1/records` by default).
+- `corsAllowedOrigins` - comma-separated list of allowed origins.
+- `recordsPath` - flat-file directory. Relative values resolve against the Payara instance root (`domain1/records` by default).
 
-Edit the deployed `WEB-INF/web.xml` and restart the Payara domain to apply changes — no rebuild is required. Both parameters are mandatory; startup fails if either is missing.
+Edit the deployed `WEB-INF/web.xml` and restart the Payara domain to apply changes, no rebuild is required. Both parameters are mandatory; startup fails if either is missing.
 
 ## Postman collection
 
