@@ -165,6 +165,35 @@
           ]
         },
         {
+          "name": "400 - Player name contains comma",
+          "description": "POST a move with playername 'Doe, Jane'. A comma would corrupt the six-field comma-delimited record. Expected: 400 {\"msg\":\"Record could not be saved.\"} via ConstraintViolationExceptionMapper (@Pattern).",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"gameid\": \"22222222-2222-3333-4444-555555555555\",\n  \"playerid\": \"aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee\",\n  \"playername\": \"Doe, Jane\",\n  \"symbol\": \"X\",\n  \"location\": 1,\n  \"datesave\": \"2026-12-16 12:00:00\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/games/save"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 400', function () { pm.response.to.have.status(400); });",
+                  "pm.test('Message is Record could not be saved.', function () { pm.expect(pm.response.json().msg).to.eql('Record could not be saved.'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
           "name": "404 - Game record not found",
           "description": "GET a gameId with no <gameId>.txt in domain1/records. Expected: 404 {\"msg\":\"Record not found.\"} via RecordNotFoundExceptionMapper.",
           "request": {

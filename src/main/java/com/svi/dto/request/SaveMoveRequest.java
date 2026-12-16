@@ -26,6 +26,7 @@ public class SaveMoveRequest {
     private String playerId;
 
     @NotBlank
+    @Pattern(regexp = "[^,\\r\\n]+", message = "playername must not contain commas or line breaks")
     private String playerName;
 
     @NotNull
