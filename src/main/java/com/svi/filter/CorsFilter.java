@@ -1,6 +1,7 @@
 package com.svi.filter;
 
 import com.svi.config.AppConfig;
+import com.svi.constant.ErrorMessage;
 
 import javax.servlet.Filter;
 import javax.servlet.FilterChain;
@@ -31,11 +32,20 @@ public class CorsFilter implements Filter {
             httpResponse.setHeader("Access-Control-Allow-Origin", origin);
             httpResponse.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
             httpResponse.setHeader("Access-Control-Allow-Headers", "Content-Type, Accept");
+            httpResponse.setHeader("Access-Control-Max-Age", "3600");
         }
 
-        boolean preflight = origin != null && "OPTIONS".equalsIgnoreCase(httpRequest.getMethod());
+        boolean preflight = origin != null
+                && "OPTIONS".equalsIgnoreCase(httpRequest.getMethod())
+                && httpRequest.getHeader("Access-Control-Request-Method") != null;
         if (preflight) {
-            httpResponse.setStatus(allowed ? HttpServletResponse.SC_OK : HttpServletResponse.SC_FORBIDDEN);
+            if (allowed) {
+                httpResponse.setStatus(HttpServletResponse.SC_OK);
+            } else {
+                httpResponse.setStatus(HttpServletResponse.SC_FORBIDDEN);
+                httpResponse.setContentType("application/json");
+                httpResponse.getWriter().write("{\"msg\":\"" + ErrorMessage.CORS_ORIGIN_NOT_ALLOWED + "\"}");
+            }
             return;
         }
 
