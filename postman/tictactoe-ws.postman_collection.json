@@ -55,7 +55,33 @@
                   "pm.test('Message is Records found.', function () { pm.expect(pm.response.json().msg).to.eql('Records found.'); });",
                   "pm.test('data is an array', function () { pm.expect(pm.response.json().list).to.be.an('array'); });",
                   "pm.test('Page is 1', function () { pm.expect(pm.response.json().page).to.eql(1); });",
-                  "pm.test('Total is a number', function () { pm.expect(pm.response.json().total).to.be.a('number'); });"
+                  "pm.test('Total covers the returned list', function () { pm.expect(pm.response.json().total).to.be.at.least(pm.response.json().list.length); });",
+                  "pm.test('List respects the limit of 10', function () { pm.expect(pm.response.json().list.length).to.be.at.most(10); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get all players - page 2",
+          "description": "GET /v1/players?page=2&limit=3 (PlayerController.getPlayers). Eight sample players in the current records set, so page 2 returns players 4-6 with total 8.",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": "{{baseUrl}}/players?page=2&limit=3"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Message is Records found.', function () { pm.expect(pm.response.json().msg).to.eql('Records found.'); });",
+                  "pm.test('Page is 2', function () { pm.expect(pm.response.json().page).to.eql(2); });",
+                  "pm.test('Total is 8', function () { pm.expect(pm.response.json().total).to.eql(8); });",
+                  "pm.test('Three players returned', function () { pm.expect(pm.response.json().list.length).to.eql(3); });",
+                  "pm.test('First player on page 2 is Player-04', function () { pm.expect(pm.response.json().list[0].playerid).to.eql('aaaaaaaa-0000-4000-8000-000000000004'); });"
                 ]
               }
             }
@@ -63,11 +89,11 @@
         },
         {
           "name": "Get player games",
-          "description": "GET /v1/players/{playerid}/games (PlayerController.getPlayerGames). Uses sample player aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee. 200: {\"list\":[{\"gameid\":\"...\"}],\"msg\":\"Records found.\"}",
+          "description": "GET /v1/players/{playerid}/games (PlayerController.getPlayerGames). Uses sample player aaaaaaaa-0000-4000-8000-000000000001. 200: {\"list\":[{\"gameid\":\"...\"}],\"msg\":\"Records found.\"}",
           "request": {
             "method": "GET",
             "header": [{ "key": "Accept", "value": "application/json" }],
-            "url": "{{baseUrl}}/players/aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee/games?page=1&limit=10"
+            "url": "{{baseUrl}}/players/aaaaaaaa-0000-4000-8000-000000000001/games?page=1&limit=10"
           },
           "event": [
             {
@@ -79,7 +105,32 @@
                   "pm.test('Message is Records found.', function () { pm.expect(pm.response.json().msg).to.eql('Records found.'); });",
                   "pm.test('data is an array', function () { pm.expect(pm.response.json().list).to.be.an('array'); });",
                   "pm.test('Page is 1', function () { pm.expect(pm.response.json().page).to.eql(1); });",
-                  "pm.test('Total is a number', function () { pm.expect(pm.response.json().total).to.be.a('number'); });"
+                  "pm.test('Total covers the returned list', function () { pm.expect(pm.response.json().total).to.be.at.least(pm.response.json().list.length); });",
+                  "pm.test('List respects the limit of 10', function () { pm.expect(pm.response.json().list.length).to.be.at.most(10); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get player games - page 2",
+          "description": "GET /v1/players/{playerid}/games?page=2&limit=10 (PlayerController.getPlayerGames). Sample player 0001 has 13 games, so page 2 returns the remaining 3 with total 13.",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": "{{baseUrl}}/players/aaaaaaaa-0000-4000-8000-000000000001/games?page=2&limit=10"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Message is Records found.', function () { pm.expect(pm.response.json().msg).to.eql('Records found.'); });",
+                  "pm.test('Page is 2', function () { pm.expect(pm.response.json().page).to.eql(2); });",
+                  "pm.test('Total is 13', function () { pm.expect(pm.response.json().total).to.eql(13); });",
+                  "pm.test('Three games returned', function () { pm.expect(pm.response.json().list.length).to.eql(3); });"
                 ]
               }
             }
@@ -92,11 +143,11 @@
       "item": [
         {
           "name": "Get game details",
-          "description": "GET /v1/games/{gameid} (GameController.getGame). Uses sample game 11111111-2222-3333-4444-555555555555 with five saved moves. 200: {\"list\":[{\"gameid\":\"...\",\"playerid\":\"...\",\"playername\":\"...\",\"symbol\":\"X\",\"location\":4,\"datesave\":\"...\"}],\"msg\":\"Records found.\"}",
+          "description": "GET /v1/games/{gameid} (GameController.getGame). Uses sample game 00000000-0000-4000-8000-000000000001 with six saved moves. 200: {\"list\":[{\"gameid\":\"...\",\"playerid\":\"...\",\"playername\":\"...\",\"symbol\":\"X\",\"location\":4,\"datesave\":\"...\"}],\"msg\":\"Records found.\"}",
           "request": {
             "method": "GET",
             "header": [{ "key": "Accept", "value": "application/json" }],
-            "url": "{{baseUrl}}/games/11111111-2222-3333-4444-555555555555?page=1&limit=10"
+            "url": "{{baseUrl}}/games/00000000-0000-4000-8000-000000000001?page=1&limit=10"
           },
           "event": [
             {
@@ -108,7 +159,33 @@
                   "pm.test('Message is Records found.', function () { pm.expect(pm.response.json().msg).to.eql('Records found.'); });",
                   "pm.test('data is an array', function () { pm.expect(pm.response.json().list).to.be.an('array'); });",
                   "pm.test('Page is 1', function () { pm.expect(pm.response.json().page).to.eql(1); });",
-                  "pm.test('Total is a number', function () { pm.expect(pm.response.json().total).to.be.a('number'); });"
+                  "pm.test('Total covers the returned list', function () { pm.expect(pm.response.json().total).to.be.at.least(pm.response.json().list.length); });",
+                  "pm.test('List respects the limit of 10', function () { pm.expect(pm.response.json().list.length).to.be.at.most(10); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get game details - page 2",
+          "description": "GET /v1/games/{gameid}?page=2&limit=2 (GameController.getGame). Sample game 0001 has six moves, so page 2 returns moves 3-4 with total 6.",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": "{{baseUrl}}/games/00000000-0000-4000-8000-000000000001?page=2&limit=2"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Message is Records found.', function () { pm.expect(pm.response.json().msg).to.eql('Records found.'); });",
+                  "pm.test('Page is 2', function () { pm.expect(pm.response.json().page).to.eql(2); });",
+                  "pm.test('Total is 6', function () { pm.expect(pm.response.json().total).to.eql(6); });",
+                  "pm.test('Two moves returned', function () { pm.expect(pm.response.json().list.length).to.eql(2); });",
+                  "pm.test('First move on page 2 is at location 5', function () { pm.expect(pm.response.json().list[0].location).to.eql(5); });"
                 ]
               }
             }
@@ -125,7 +202,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"gameid\": \"22222222-2222-3333-4444-555555555555\",\n  \"playerid\": \"aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee\",\n  \"playername\": \"Alice\",\n  \"symbol\": \"X\",\n  \"location\": 4,\n  \"datesave\": \"2026-12-16 12:00:00\"\n}",
+              "raw": "{\n  \"gameid\": \"00000000-0000-4000-8000-000000000053\",\n  \"playerid\": \"aaaaaaaa-0000-4000-8000-000000000001\",\n  \"playername\": \"Player-01\",\n  \"symbol\": \"X\",\n  \"location\": 4,\n  \"datesave\": \"2026-12-16 12:00:00\"\n}",
               "options": { "raw": { "language": "json" } }
             },
             "url": "{{baseUrl}}/games/save"
@@ -181,7 +258,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"gameid\": \"22222222-2222-3333-4444-555555555555\",\n  \"playerid\": \"aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee\",\n  \"playername\": \"Doe, Jane\",\n  \"symbol\": \"X\",\n  \"location\": 1,\n  \"datesave\": \"2026-12-16 12:00:00\"\n}",
+              "raw": "{\n  \"gameid\": \"00000000-0000-4000-8000-000000000053\",\n  \"playerid\": \"aaaaaaaa-0000-4000-8000-000000000001\",\n  \"playername\": \"Doe, Jane\",\n  \"symbol\": \"X\",\n  \"location\": 1,\n  \"datesave\": \"2026-12-16 12:00:00\"\n}",
               "options": { "raw": { "language": "json" } }
             },
             "url": "{{baseUrl}}/games/save"
@@ -252,7 +329,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"gameid\": \"22222222-2222-3333-4444-555555555555\",\n  \"playerid\": \"aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee\",\n  \"playername\": \"Alice\",\n  \"symbol\": \"X\",\n  \"datesave\": \"2026-12-16 12:00:00\"\n}",
+              "raw": "{\n  \"gameid\": \"00000000-0000-4000-8000-000000000053\",\n  \"playerid\": \"aaaaaaaa-0000-4000-8000-000000000001\",\n  \"playername\": \"Player-01\",\n  \"symbol\": \"X\",\n  \"datesave\": \"2026-12-16 12:00:00\"\n}",
               "options": { "raw": { "language": "json" } }
             },
             "url": "{{baseUrl}}/games/save"
@@ -281,7 +358,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"gameid\": \"22222222-2222-3333-4444-555555555555\",\n  \"playerid\": \"aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee\",\n  \"playername\": \"Alice\",\n  \"symbol\": \"Z\",\n  \"location\": 1,\n  \"datesave\": \"2026-12-16 12:00:00\"\n}",
+              "raw": "{\n  \"gameid\": \"00000000-0000-4000-8000-000000000053\",\n  \"playerid\": \"aaaaaaaa-0000-4000-8000-000000000001\",\n  \"playername\": \"Player-01\",\n  \"symbol\": \"Z\",\n  \"location\": 1,\n  \"datesave\": \"2026-12-16 12:00:00\"\n}",
               "options": { "raw": { "language": "json" } }
             },
             "url": "{{baseUrl}}/games/save"
@@ -310,7 +387,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"gameid\": \"22222222-2222-3333-4444-555555555555\",\n  \"playerid\": \"aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee\",\n  \"playername\": \"Alice\",\n  \"symbol\": \"X\",\n  \"location\": 99,\n  \"datesave\": \"2026-12-16 12:00:00\"\n}",
+              "raw": "{\n  \"gameid\": \"00000000-0000-4000-8000-000000000053\",\n  \"playerid\": \"aaaaaaaa-0000-4000-8000-000000000001\",\n  \"playername\": \"Player-01\",\n  \"symbol\": \"X\",\n  \"location\": 99,\n  \"datesave\": \"2026-12-16 12:00:00\"\n}",
               "options": { "raw": { "language": "json" } }
             },
             "url": "{{baseUrl}}/games/save"
@@ -339,7 +416,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"gameid\": \"not-a-uuid\",\n  \"playerid\": \"aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee\",\n  \"playername\": \"Alice\",\n  \"symbol\": \"X\",\n  \"location\": 1,\n  \"datesave\": \"2026-12-16 12:00:00\"\n}",
+              "raw": "{\n  \"gameid\": \"not-a-uuid\",\n  \"playerid\": \"aaaaaaaa-0000-4000-8000-000000000001\",\n  \"playername\": \"Player-01\",\n  \"symbol\": \"X\",\n  \"location\": 1,\n  \"datesave\": \"2026-12-16 12:00:00\"\n}",
               "options": { "raw": { "language": "json" } }
             },
             "url": "{{baseUrl}}/games/save"
@@ -368,7 +445,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"gameid\": \"22222222-2222-3333-4444-555555555555\",\n  \"playerid\": \"aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee\",\n  \"playername\": \"Alice\",\n  \"symbol\": \"X\",\n  \"location\": 1,\n  \"datesave\": \"12/16/2026\"\n}",
+              "raw": "{\n  \"gameid\": \"00000000-0000-4000-8000-000000000053\",\n  \"playerid\": \"aaaaaaaa-0000-4000-8000-000000000001\",\n  \"playername\": \"Player-01\",\n  \"symbol\": \"X\",\n  \"location\": 1,\n  \"datesave\": \"12/16/2026\"\n}",
               "options": { "raw": { "language": "json" } }
             },
             "url": "{{baseUrl}}/games/save"
@@ -397,7 +474,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"gameid\": \"22222222-2222-3333-4444-555555555555\",\n  \"playerid\": \"aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee\",\n  \"playername\": \"Alice\",\n  \"symbol\": \"X\",\n  \"location\": 1,\n  \"datesave\": \"2026-02-30 10:00:00\"\n}",
+              "raw": "{\n  \"gameid\": \"00000000-0000-4000-8000-000000000053\",\n  \"playerid\": \"aaaaaaaa-0000-4000-8000-000000000001\",\n  \"playername\": \"Player-01\",\n  \"symbol\": \"X\",\n  \"location\": 1,\n  \"datesave\": \"2026-02-30 10:00:00\"\n}",
               "options": { "raw": { "language": "json" } }
             },
             "url": "{{baseUrl}}/games/save"
