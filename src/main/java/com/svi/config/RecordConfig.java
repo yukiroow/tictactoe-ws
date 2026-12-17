@@ -1,24 +1,26 @@
 package com.svi.config;
 
+import java.nio.file.Path;
+import java.nio.file.Paths;
+
 public class RecordConfig {
-    private final String recordsPath;
+    private final Path recordsPath;
 
-    public RecordConfig() {
-        this(null);
-    }
-
-    public RecordConfig(String recordsPath) {
-        this.recordsPath = parseRecordsPath(recordsPath);
-    }
-
-    public String getRecordsPath() {
-        return recordsPath;
-    }
-
-    private String parseRecordsPath(String value) {
-        if (value == null || value.trim().isEmpty()) {
-            return null;
+    public RecordConfig(String value) {
+        Path configured = Paths.get(value);
+        if (configured.isAbsolute()) {
+            recordsPath = configured;
+            return;
         }
-        return value.trim();
+
+        String root = System.getProperty("com.sun.aas.instanceRoot");
+        if (root == null || root.trim().isEmpty()) {
+            throw new IllegalStateException("Relative recordsPath requires com.sun.aas.instanceRoot");
+        }
+        recordsPath = Paths.get(root).resolve(configured);
+    }
+
+    public Path getRecordsPath() {
+        return recordsPath;
     }
 }

@@ -1,20 +1,17 @@
 package com.svi.config;
 
-import javax.enterprise.inject.spi.CDI;
+import javax.inject.Inject;
 import javax.servlet.ServletContextEvent;
 import javax.servlet.ServletContextListener;
 import javax.servlet.annotation.WebListener;
 
 @WebListener
 public class AppContextListener implements ServletContextListener {
-    @Override
-    public void contextInitialized(ServletContextEvent event) {
-        AppConfig appConfig = CDI.current().select(AppConfig.class).get();
-        appConfig.init(event.getServletContext());
-    }
+    @Inject
+    private AppConfig appConfig;
 
     @Override
-    public void contextDestroyed(ServletContextEvent event) {
-        ServletContextListener.super.contextDestroyed(event);
+    public void contextInitialized(ServletContextEvent event) {
+        appConfig.init(event.getServletContext());
     }
 }

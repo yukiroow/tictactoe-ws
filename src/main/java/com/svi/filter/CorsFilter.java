@@ -3,6 +3,7 @@ package com.svi.filter;
 import com.svi.config.AppConfig;
 import com.svi.constant.ErrorMessage;
 
+import javax.inject.Inject;
 import javax.servlet.Filter;
 import javax.servlet.FilterChain;
 import javax.servlet.ServletException;
@@ -15,6 +16,9 @@ import java.io.IOException;
 
 @WebFilter("/*")
 public class CorsFilter implements Filter {
+    @Inject
+    private AppConfig appConfig;
+
     @Override
     public void doFilter(ServletRequest request, ServletResponse response, FilterChain chain)
             throws IOException, ServletException {
@@ -24,9 +28,7 @@ public class CorsFilter implements Filter {
         httpResponse.setHeader("Vary", "Origin");
 
         String origin = httpRequest.getHeader("Origin");
-        Object attribute = httpRequest.getServletContext().getAttribute(AppConfig.CONTEXT_ATTRIBUTE_NAME);
-        boolean allowed = attribute instanceof AppConfig
-                && ((AppConfig) attribute).isOriginAllowed(origin);
+        boolean allowed = appConfig.isOriginAllowed(origin);
 
         if (allowed) {
             httpResponse.setHeader("Access-Control-Allow-Origin", origin);

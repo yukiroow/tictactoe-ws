@@ -9,17 +9,15 @@ import javax.servlet.ServletContext;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.Paths;
 
 @ApplicationScoped
 public class AppConfig {
     public static final String FILE_EXTENSION = ".txt";
-    public static final String CONTEXT_ATTRIBUTE_NAME = "appConfig";
 
-    private volatile CorsConfig corsConfig;
-    private volatile RecordConfig recordConfig;
+    private CorsConfig corsConfig;
+    private RecordConfig recordConfig;
 
-    public synchronized void init(ServletContext context) {
+    public void init(ServletContext context) {
         if (context == null) {
             throw new IllegalStateException(ErrorMessage.UNEXPECTED_EXCEPTION);
         }
@@ -27,7 +25,6 @@ public class AppConfig {
         corsConfig = new CorsConfig(requiredInitParameter(context, "corsAllowedOrigins"));
         recordConfig = new RecordConfig(requiredInitParameter(context, "recordsPath"));
 
-        context.setAttribute(CONTEXT_ATTRIBUTE_NAME, this);
         try {
             ensureRecordsDirectory();
         } catch (IOException e) {
@@ -41,21 +38,14 @@ public class AppConfig {
         if (value == null || value.trim().isEmpty()) {
             throw new IllegalStateException(String.format(ErrorMessage.MISSING_CONFIG_PARAMETER, name));
         }
-        return value;
+        return value.trim();
     }
 
     public Path getRecordsPath() {
-        String configuredRecordsPath = recordConfig().getRecordsPath();
-        Path configured = Paths.get(configuredRecordsPath == null ? "records" : configuredRecordsPath);
-        if (configured.isAbsolute()) {
-            return configured;
-        }
-        String instanceRoot = System.getProperty("com.sun.aas.instanceRoot");
-        Path base = Paths.get(instanceRoot);
-        return base.resolve(configured);
+        return recordConfig.getRecordsPath();
     }
 
-    public void ensureRecordsDirectory() throws IOException {
+    private void ensureRecordsDirectory() throws IOException {
         Files.createDirectories(getRecordsPath());
     }
 
@@ -78,33 +68,6 @@ public class AppConfig {
     }
 
     public boolean isOriginAllowed(String origin) {
-        return corsConfig().isAllowed(origin);
-    }
-
-    private RecordConfig recordConfig() {
-        RecordConfig current = recordConfig;
-        if (current == null) {
-            synchronized (this) {
-                if (recordConfig == null) {
-                    recordConfig = new RecordConfig(null);
-                }
-                current = recordConfig;
-            }
-        }
-
-        return current;
-    }
-
-    private CorsConfig corsConfig() {
-        CorsConfig current = corsConfig;
-        if (current == null) {
-            synchronized (this) {
-                if (corsConfig == null) {
-                    corsConfig = new CorsConfig(null);
-                }
-                current = corsConfig;
-            }
-        }
-        return current;
+        return corsConfig.isAllowed(origin);
     }
 }

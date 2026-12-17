@@ -7,10 +7,6 @@ import java.util.Set;
 public class CorsConfig {
     private final Set<String> allowedOrigins;
 
-    public CorsConfig() {
-        this(null);
-    }
-
     public CorsConfig(String allowedOrigins) {
         this.allowedOrigins = parseOrigins(allowedOrigins);
     }
@@ -29,9 +25,6 @@ public class CorsConfig {
 
     private Set<String> parseOrigins(String value) {
         Set<String> origins = new LinkedHashSet<>();
-        if (value == null) {
-            return Collections.unmodifiableSet(origins);
-        }
         for (String part : value.split(",")) {
             String origin = part.trim();
             if (!origin.isEmpty()) {
