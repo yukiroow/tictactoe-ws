@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "Tic Tac Toe WS",
-    "description": "Endpoints deployed on Payara5 under /tictactoe-ws/api/v1 (context root + @ApplicationPath + controller routes). Only baseUrl is a collection variable; reads use sample records in domain1/records. Run Save move and Occupied position together to share a generated game ID. The Error simulations folder exercises 400 and 404 responses.",
+    "description": "Endpoints deployed on Payara5 under /tictactoe-ws/api/v1 (context root + @ApplicationPath + controller routes). Only baseUrl is a collection variable; reads use sample records in domain1/records. Run the Games folder together to create and resolve DEMO42 before saving a move and testing occupied positions. The Error simulations folder exercises 400 and 404 responses.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -226,6 +226,61 @@
           ]
         },
         {
+          "name": "Create lobby",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"lobbycode\":\"DEMO42\"}"
+            },
+            "url": "{{baseUrl}}/games/create"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('New game UUID', function () { pm.expect(pm.response.json().gameid).to.match(/^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i); });",
+                  "pm.variables.set('saveGameId', pm.response.json().gameid);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Resolve lobby by code",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/games/DEMO42/resolve"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Lobby resolves to the newest game', function () { pm.expect(pm.response.json().gameid).to.eql(pm.variables.get('saveGameId')); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
           "name": "Save move",
           "description": "POST /v1/games/save (GameController.saveGameMove). Appends one move to <gameid>.txt and registers the game once in <playerid>.txt. datesave format: yyyy-MM-dd HH:mm:ss. 200: {\"msg\":\"Record saved.\"}",
           "request": {
@@ -243,10 +298,6 @@
           },
           "event": [
             {
-              "listen": "prerequest",
-              "script": { "type": "text/javascript", "exec": ["pm.variables.set('saveGameId', pm.variables.replaceIn('{{$guid}}'));"] }
-            },
-            {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
@@ -260,7 +311,7 @@
         },
         {
           "name": "400 - Occupied position",
-          "description": "Repeat the preceding Save move request in the same collection run.",
+          "description": "Repeat the Save move request in the same collection run.",
           "request": {
             "method": "POST",
             "header": [
@@ -293,6 +344,31 @@
       "name": "Error simulations",
       "description": "Requests that deliberately trigger the global ExceptionMapper providers: 404 InvalidUuidExceptionMapper / RecordNotFoundExceptionMapper, 400 ConstraintViolationExceptionMapper / InvalidRequestExceptionMapper, and 400 ProcessingExceptionMapper.",
       "item": [
+        {
+          "name": "404 - Unknown lobby code",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/games/{{$guid}}/resolve"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Unknown lobby returns 404', function () { pm.response.to.have.status(404); });",
+                  "pm.test('Record not found', function () { pm.expect(pm.response.json().msg).to.eql('Record not found.'); });"
+                ]
+              }
+            }
+          ]
+        },
         {
           "name": "400 - Player name contains a comma",
           "request": {

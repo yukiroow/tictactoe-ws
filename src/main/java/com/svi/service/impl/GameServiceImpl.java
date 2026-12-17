@@ -3,6 +3,7 @@ package com.svi.service.impl;
 import com.svi.constant.ErrorMessage;
 import com.svi.constant.SuccessMessage;
 import com.svi.dto.item.MoveItem;
+import com.svi.dto.item.PlayerGameItem;
 import com.svi.dto.request.SaveMoveRequest;
 import com.svi.dto.response.GameResponse;
 import com.svi.dto.response.SaveMoveResponse;
@@ -10,6 +11,7 @@ import com.svi.exceptions.InvalidPositionException;
 import com.svi.exceptions.RecordNotFoundException;
 import com.svi.exceptions.InvalidUuidException;
 import com.svi.mapper.item.MoveItemMapper;
+import com.svi.mapper.item.PlayerGameItemMapper;
 import com.svi.mapper.request.SaveMoveRequestMapper;
 import com.svi.model.Game;
 import com.svi.model.Move;
@@ -30,15 +32,28 @@ public class GameServiceImpl implements GameService {
     private final GameRepository gameRepository;
     private final PlayerRepository playerRepository;
     private final MoveItemMapper moveItemMapper;
+    private final PlayerGameItemMapper playerGameItemMapper;
     private final SaveMoveRequestMapper saveMoveRequestMapper;
 
     @Inject
     public GameServiceImpl(GameRepository gameRepository, PlayerRepository playerRepository,
-                           MoveItemMapper moveItemMapper, SaveMoveRequestMapper saveMoveRequestMapper) {
+                           MoveItemMapper moveItemMapper, SaveMoveRequestMapper saveMoveRequestMapper,
+                           PlayerGameItemMapper playerGameItemMapper) {
         this.gameRepository = gameRepository;
         this.playerRepository = playerRepository;
         this.moveItemMapper = moveItemMapper;
+        this.playerGameItemMapper = playerGameItemMapper;
         this.saveMoveRequestMapper = saveMoveRequestMapper;
+    }
+
+    @Override
+    public PlayerGameItem createLobby(String lobbyCode) {
+        return playerGameItemMapper.toPlayerGameItem(gameRepository.createLobby(lobbyCode.trim()));
+    }
+
+    @Override
+    public PlayerGameItem resolveLobby(String lobbyCode) {
+        return playerGameItemMapper.toPlayerGameItem(gameRepository.findLatestGameId(lobbyCode.trim()));
     }
 
     @Override

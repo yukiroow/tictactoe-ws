@@ -1,12 +1,15 @@
 package com.svi.controller;
 
+import com.svi.dto.request.CreateLobbyRequest;
 import com.svi.dto.request.SaveMoveRequest;
 import com.svi.service.GameService;
 
 import javax.inject.Inject;
 import javax.validation.Valid;
 import javax.validation.constraints.Min;
+import javax.validation.constraints.NotBlank;
 import javax.validation.constraints.NotNull;
+import javax.validation.constraints.Pattern;
 import javax.ws.rs.Consumes;
 import javax.ws.rs.DefaultValue;
 import javax.ws.rs.GET;
@@ -34,6 +37,22 @@ public class GameController {
                             @QueryParam("page") @DefaultValue("1") @Min(1) int page,
                             @QueryParam("limit") @DefaultValue("10") @Min(1) int limit) {
         return Response.ok(gameService.getGame(gameid, page, limit)).build();
+    }
+
+    @POST
+    @Path("/create")
+    @Consumes(MediaType.APPLICATION_JSON)
+    @Produces(MediaType.APPLICATION_JSON)
+    public Response createLobby(@NotNull @Valid CreateLobbyRequest request) {
+        return Response.ok(gameService.createLobby(request.getLobbyCode())).build();
+    }
+
+    @POST
+    @Path("/{lobbyCode}/resolve")
+    @Produces(MediaType.APPLICATION_JSON)
+    public Response resolveLobby(@PathParam("lobbyCode") @NotBlank
+                                 @Pattern(regexp = CreateLobbyRequest.CODE_PATTERN) String lobbyCode) {
+        return Response.ok(gameService.resolveLobby(lobbyCode)).build();
     }
 
     @POST

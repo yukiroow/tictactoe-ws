@@ -37,6 +37,14 @@ Use the returned ID and name when saving moves. Players appear in the player lis
 
 The application stores usernames in `tempdb/players.txt` beside the records directory (`domain1/tempdb/players.txt` by default). Each UTF-8 line contains `<USER_UUID>,<PLAYER_NAME>`. If the file is missing, startup creates `tempdb` and copies the previous `players.txt` beside the records directory or uses `WEB-INF/tempdb/players.txt` from the WAR. Subsequent deployments preserve the runtime file.
 
+## Joining a game
+
+The creator sends `POST /tictactoe-ws/api/v1/games/create` with the JSON body `{"lobbycode":"DEMO42"}`. Each request generates a new game UUID and returns HTTP 200 with `{"gameid":"..."}`. Codes are trimmed and case-sensitive. Blank codes, commas, slashes and line breaks are rejected.
+
+The joiner sends `POST /tictactoe-ws/api/v1/games/DEMO42/resolve` with no body. URL-encode the code as a single path segment. A successful lookup returns HTTP 200 with `{"gameid":"00000000-0000-4000-8000-000000000001"}`. Use that UUID for history and subsequent moves. An unknown code returns HTTP 404 with `{"msg":"Record not found."}`.
+
+Each create request appends one row to `tempdb/lobbies.txt` in the format `<lobbyCode>,<gameUUID>,<timestampCreated>`. The server records creation time in UTC. Reusing a code resolves to the newest game, with the last appended row winning a timestamp tie. The code is available immediately. Both players use the returned UUID in `/games/save`. Game history becomes available after the first move.
+
 ## Postman collection
 
 `postman/tictactoe-ws.postman_collection.json` contains requests in four folders (Health, Players, Games, Error simulations). Update the `baseUrl` collection variable if the host, port or context root differs.

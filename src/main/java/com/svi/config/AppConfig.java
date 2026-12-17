@@ -33,25 +33,29 @@ public class AppConfig {
             throw new IllegalStateException(message, e);
         }
 
-        Path players = getPlayersPath();
-        if (Files.exists(players)) {
+        initializeFile(context, getPlayersPath(), getRecordsPath().normalize().resolveSibling("players.txt"));
+        initializeFile(context, getLobbiesPath(), null);
+    }
+
+    private void initializeFile(ServletContext context, Path file, Path previous) {
+        if (Files.exists(file)) {
             return;
         }
+        String resource = "/WEB-INF/tempdb/" + file.getFileName();
         try {
-            Files.createDirectories(players.getParent());
-            Path previous = getRecordsPath().normalize().resolveSibling("players.txt");
-            if (Files.exists(previous)) {
-                Files.copy(previous, players);
+            Files.createDirectories(file.getParent());
+            if (previous != null && Files.exists(previous)) {
+                Files.copy(previous, file);
                 return;
             }
-            try (InputStream seed = context.getResourceAsStream("/WEB-INF/tempdb/players.txt")) {
+            try (InputStream seed = context.getResourceAsStream(resource)) {
                 if (seed == null) {
-                    throw new IOException("Missing /WEB-INF/tempdb/players.txt");
+                    throw new IOException("Missing " + resource);
                 }
-                Files.copy(seed, players);
+                Files.copy(seed, file);
             }
         } catch (IOException e) {
-            throw new IllegalStateException(String.format(ErrorMessage.PLAYER_RECORD_WRITE_FAILED, players), e);
+            throw new IllegalStateException("Could not initialize " + file, e);
         }
     }
 
@@ -69,6 +73,10 @@ public class AppConfig {
 
     public Path getPlayersPath() {
         return getRecordsPath().normalize().resolveSibling("tempdb").resolve("players.txt");
+    }
+
+    public Path getLobbiesPath() {
+        return getPlayersPath().resolveSibling("lobbies.txt");
     }
 
     private void ensureRecordsDirectory() throws IOException {

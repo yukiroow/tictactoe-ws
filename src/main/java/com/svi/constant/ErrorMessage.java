@@ -1,6 +1,10 @@
 package com.svi.constant;
 
 public final class ErrorMessage {
+    public static final String LOBBY_NOT_FOUND = "Lobby not found: %s";
+    public static final String INVALID_LOBBY_RECORD = "Invalid lobby record";
+    public static final String LOBBY_READ_FAILED = "Could not read lobby records: %s";
+    public static final String LOBBY_WRITE_FAILED = "Could not write lobby record: %s";
     public static final String GAME_RECORD_NOT_FOUND = "Game record not found: %s";
     public static final String GAME_RECORD_READ_FAILED = "Could not read game record: %s";
     public static final String GAME_RECORD_WRITE_FAILED = "Could not write game record: %s";
