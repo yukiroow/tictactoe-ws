@@ -1,6 +1,8 @@
 package com.svi.repository.impl;
 
 import com.svi.config.AppConfig;
+import com.svi.config.RecordConfig;
+import com.svi.config.StorageInitializer;
 import com.svi.constant.ErrorMessage;
 import com.svi.exceptions.RecordNotFoundException;
 import com.svi.exceptions.RecordReadException;
@@ -18,30 +20,34 @@ import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Stream;
 
 @ApplicationScoped
 public class PlayerRepositoryImpl implements PlayerRepository {
     private final AppConfig appConfig;
+    private final StorageInitializer storageInitializer;
 
     @Inject
-    public PlayerRepositoryImpl(AppConfig appConfig) {
+    public PlayerRepositoryImpl(AppConfig appConfig, StorageInitializer storageInitializer) {
         this.appConfig = appConfig;
+        this.storageInitializer = storageInitializer;
     }
 
     @Override
     public synchronized Player findOrCreatePlayer(String playerName) {
-        for (Map.Entry<UUID, String> entry : readPlayerNames().entrySet()) {
+        Path filePath = storageInitializer.ensurePlayersFile();
+        for (Map.Entry<UUID, String> entry : readPlayerNames(filePath).entrySet()) {
             if (entry.getValue().equals(playerName)) {
                 return new Player(entry.getKey(), playerName);
             }
         }
 
-        Path filePath = appConfig.getPlayersPath();
         UUID playerId = UUID.randomUUID();
         try (BufferedWriter writer = Files.newBufferedWriter(filePath, StandardOpenOption.APPEND)) {
             writer.write(playerId + "," + playerName);
@@ -52,9 +58,8 @@ public class PlayerRepositoryImpl implements PlayerRepository {
         return new Player(playerId, playerName);
     }
 
-    private synchronized Map<UUID, String> readPlayerNames() {
+    private synchronized Map<UUID, String> readPlayerNames(Path filePath) {
         Map<UUID, String> names = new LinkedHashMap<>();
-        Path filePath = appConfig.getPlayersPath();
         try (BufferedReader reader = Files.newBufferedReader(filePath)) {
             String line;
             while ((line = reader.readLine()) != null) {
@@ -79,12 +84,11 @@ public class PlayerRepositoryImpl implements PlayerRepository {
     @Override
     public List<Player> getPlayers() {
         List<Player> players = new ArrayList<>();
-        Map<UUID, String> names = Files.notExists(appConfig.getPlayersPath())
-                ? Collections.emptyMap() : readPlayerNames();
+        Map<UUID, String> names = readPlayerNames(storageInitializer.ensurePlayersFile());
 
-        appConfig.ensureRecordsDirectoryForRead();
+        storageInitializer.ensureRecordsDirectoryForRead();
 
-        try (Stream<Path> files = Files.list(appConfig.getRecordsPath())) {
+        try (Stream<Path> files = Files.list(appConfig.getRecordConfig().getRecordsPath())) {
             files.forEach(file -> {
                 Player player = toPlayer(file, names);
                 if (player != null) {
@@ -93,22 +97,26 @@ public class PlayerRepositoryImpl implements PlayerRepository {
             });
         } catch (IOException e) {
             throw new RecordReadException(String.format(ErrorMessage.RECORDS_DIRECTORY_READ_FAILED,
-                    appConfig.getRecordsPath()), e);
+                    appConfig.getRecordConfig().getRecordsPath()), e);
         }
+        players.sort(Comparator.comparing(player -> player.getPlayerId().toString()));
         return players;
     }
 
     @Override
     public List<UUID> getPlayerGames(UUID playerId) {
-        Path filePath = appConfig.getRecordsPath()
-                .resolve(playerId.toString() + AppConfig.FILE_EXTENSION);
+        Path filePath = appConfig.getRecordConfig().getRecordPath(playerId);
 
-        appConfig.ensureRecordsDirectoryForRead();
+        storageInitializer.ensureRecordsDirectoryForRead();
 
         if (!Files.exists(filePath)) {
             throw new RecordNotFoundException(String.format(ErrorMessage.PLAYER_RECORD_NOT_FOUND, filePath));
         }
 
+        return readGameIds(filePath).orElseThrow(() -> new RecordReadException(ErrorMessage.INVALID_PLAYER_RECORD));
+    }
+
+    private Optional<List<UUID>> readGameIds(Path filePath) {
         List<UUID> gameIds = new ArrayList<>();
         try (BufferedReader reader = Files.newBufferedReader(filePath)) {
             String line;
@@ -117,20 +125,22 @@ public class PlayerRepositoryImpl implements PlayerRepository {
                 if (value.isEmpty()) {
                     continue;
                 }
+                if (value.contains(",")) {
+                    return Optional.empty();
+                }
                 gameIds.add(UUID.fromString(value));
             }
         } catch (IllegalArgumentException e) {
-            throw new RecordReadException(String.format(ErrorMessage.INVALID_PLAYER_RECORD), e);
+            return Optional.empty();
         } catch (IOException e) {
             throw new RecordReadException(String.format(ErrorMessage.PLAYER_RECORD_READ_FAILED, filePath), e);
         }
-        return gameIds;
+        return Optional.of(gameIds);
     }
 
     @Override
     public boolean savePlayerGame(UUID playerId, UUID gameId) {
-        Path filePath = appConfig.getRecordsPath()
-                .resolve(playerId.toString() + AppConfig.FILE_EXTENSION);
+        Path filePath = appConfig.getRecordConfig().getRecordPath(playerId);
 
         List<UUID> existingGames;
         try {
@@ -143,7 +153,7 @@ public class PlayerRepositoryImpl implements PlayerRepository {
             return true;
         }
 
-        appConfig.ensureRecordsDirectoryForWrite();
+        storageInitializer.ensureRecordsDirectoryForWrite();
         try {
             try (BufferedWriter writer = Files.newBufferedWriter(filePath, StandardOpenOption.CREATE, StandardOpenOption.APPEND)) {
                 writer.write(gameId.toString());
@@ -157,37 +167,17 @@ public class PlayerRepositoryImpl implements PlayerRepository {
 
     private Player toPlayer(Path file, Map<UUID, String> names) {
         String fileName = file.getFileName().toString();
-        if (!fileName.endsWith(AppConfig.FILE_EXTENSION)) {
+        if (!fileName.endsWith(RecordConfig.FILE_EXTENSION) || !Files.isRegularFile(file)) {
             return null;
         }
 
         UUID playerId;
         try {
-            playerId = UUID.fromString(fileName.substring(0, fileName.length() - AppConfig.FILE_EXTENSION.length()));
+            playerId = UUID.fromString(fileName.substring(0, fileName.length() - RecordConfig.FILE_EXTENSION.length()));
         } catch (IllegalArgumentException e) {
             return null;
         }
-
-        List<UUID> gameIds = new ArrayList<>();
-        try (BufferedReader reader = Files.newBufferedReader(file)) {
-            String line;
-            while ((line = reader.readLine()) != null) {
-                String value = line.trim();
-                if (value.isEmpty()) {
-                    continue;
-                }
-                if (value.contains(",")) {
-                    return null;
-                }
-                try {
-                    gameIds.add(UUID.fromString(value));
-                } catch (IllegalArgumentException e) {
-                    return null;
-                }
-            }
-        } catch (IOException e) {
-            throw new RecordReadException(String.format(ErrorMessage.PLAYER_RECORD_READ_FAILED, file), e);
-        }
+        List<UUID> gameIds = readGameIds(file).orElse(Collections.emptyList());
         if (gameIds.isEmpty()) {
             return null;
         }
@@ -197,7 +187,7 @@ public class PlayerRepositoryImpl implements PlayerRepository {
 
     private String findNameInHistory(UUID playerId, List<UUID> gameIds) {
         for (int i = gameIds.size() - 1; i >= 0; i--) {
-            Path game = appConfig.getRecordsPath().resolve(gameIds.get(i) + AppConfig.FILE_EXTENSION);
+            Path game = appConfig.getRecordConfig().getRecordPath(gameIds.get(i));
             if (Files.notExists(game)) {
                 continue;
             }
