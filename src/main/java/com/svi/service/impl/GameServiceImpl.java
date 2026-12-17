@@ -2,9 +2,11 @@ package com.svi.service.impl;
 
 import com.svi.constant.ErrorMessage;
 import com.svi.constant.SuccessMessage;
+import com.svi.dto.item.MoveItem;
 import com.svi.dto.response.GameResponse;
 import com.svi.dto.response.SaveMoveResponse;
-import com.svi.dto.item.MoveItem;
+import com.svi.exceptions.InvalidPositionException;
+import com.svi.exceptions.RecordNotFoundException;
 import com.svi.mapper.item.MoveItemMapper;
 import com.svi.model.Game;
 import com.svi.model.Move;
@@ -37,19 +39,27 @@ public class GameServiceImpl implements GameService {
     public GameResponse getGame(UUID gameId, int page, int limit) {
         Game game = gameRepository.getGame(gameId);
         List<MoveItem> moves = moveItemMapper.toMoveItems(game);
-        return new GameResponse(
-                Pagination.page(moves, page, limit),
-                SuccessMessage.RECORDS_FOUND,
-                page,
-                moves.size());
+        return new GameResponse(Pagination.page(moves, page, limit), SuccessMessage.RECORDS_FOUND, page, moves.size());
     }
 
     @Override
-    public SaveMoveResponse saveMove(UUID gameId, Player player, Move move) {
+    public synchronized SaveMoveResponse saveMove(UUID gameId, Player player, Move move) {
+        if (!validateMove(gameId, move)) {
+            throw new InvalidPositionException(ErrorMessage.POSITION_ALREADY_TAKEN);
+        }
+
         boolean gameSaved = gameRepository.saveGameMove(gameId, player, move);
         boolean playerSaved = playerRepository.savePlayerGame(player.getPlayerId(), gameId);
-        return new SaveMoveResponse(gameSaved && playerSaved
-                ? SuccessMessage.RECORD_SAVED
-                : ErrorMessage.RECORD_COULD_NOT_BE_SAVED);
+        return new SaveMoveResponse(gameSaved && playerSaved ? SuccessMessage.RECORD_SAVED : ErrorMessage.RECORD_COULD_NOT_BE_SAVED);
+    }
+
+    private boolean validateMove(UUID gameId, Move move) {
+        try {
+            Game game = gameRepository.getGame(gameId);
+            return game.getMoves().stream()
+                    .noneMatch(current -> current.getMoveLocation() == move.getMoveLocation());
+        } catch (RecordNotFoundException e) {
+            return true;
+        }
     }
 }

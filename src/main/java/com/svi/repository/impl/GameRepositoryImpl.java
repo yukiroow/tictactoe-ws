@@ -64,10 +64,14 @@ public class GameRepositoryImpl implements GameRepository {
     public boolean saveGameMove(UUID gameId, Player player, Move gameMove) {
         Path filePath = appConfig.getRecordsPath()
                 .resolve(gameId.toString() + AppConfig.FILE_EXTENSION);
-        String record = String.join(",", gameId.toString(), player.getPlayerId().toString(),
-                player.getPlayerName(), gameMove.getSymbol().toString(),
+        String record = String.join(",",
+                gameId.toString(),
+                player.getPlayerId().toString(),
+                player.getPlayerName(),
+                gameMove.getSymbol().toString(),
                 String.valueOf(gameMove.getMoveLocation()),
-                gameMove.getDateSave().format(DateTimeFormat.RECORD_FORMATTER));
+                gameMove.getDateSave().format(DateTimeFormat.RECORD_FORMATTER)
+        );
 
         appConfig.ensureRecordsDirectoryForWrite();
         try {
