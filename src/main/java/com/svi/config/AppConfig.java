@@ -7,6 +7,7 @@ import com.svi.exceptions.RecordWriteException;
 import javax.enterprise.context.ApplicationScoped;
 import javax.servlet.ServletContext;
 import java.io.IOException;
+import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
@@ -31,6 +32,27 @@ public class AppConfig {
             String message = String.format(ErrorMessage.RECORDS_DIRECTORY_CREATE_FAILED, getRecordsPath());
             throw new IllegalStateException(message, e);
         }
+
+        Path players = getPlayersPath();
+        if (Files.exists(players)) {
+            return;
+        }
+        try {
+            Files.createDirectories(players.getParent());
+            Path previous = getRecordsPath().normalize().resolveSibling("players.txt");
+            if (Files.exists(previous)) {
+                Files.copy(previous, players);
+                return;
+            }
+            try (InputStream seed = context.getResourceAsStream("/WEB-INF/tempdb/players.txt")) {
+                if (seed == null) {
+                    throw new IOException("Missing /WEB-INF/tempdb/players.txt");
+                }
+                Files.copy(seed, players);
+            }
+        } catch (IOException e) {
+            throw new IllegalStateException(String.format(ErrorMessage.PLAYER_RECORD_WRITE_FAILED, players), e);
+        }
     }
 
     private String requiredInitParameter(ServletContext context, String name) {
@@ -43,6 +65,10 @@ public class AppConfig {
 
     public Path getRecordsPath() {
         return recordConfig.getRecordsPath();
+    }
+
+    public Path getPlayersPath() {
+        return getRecordsPath().normalize().resolveSibling("tempdb").resolve("players.txt");
     }
 
     private void ensureRecordsDirectory() throws IOException {

@@ -38,6 +38,40 @@
       "name": "Players",
       "item": [
         {
+          "name": "Resolve player by name",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/players/Alex%20Lee/resolve"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Player ID is a UUID', function () { pm.expect(pm.response.json().playerid).to.match(/^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i); });",
+                  "const playerId = pm.response.json().playerid;",
+                  "pm.sendRequest({method: 'POST', url: pm.variables.replaceIn(pm.request.url.toString())}, function (error, response) {",
+                  "  pm.test('Same name returns the same player ID', function () {",
+                  "    pm.expect(error).to.not.exist;",
+                  "    pm.expect(response.code).to.eql(200);",
+                  "    pm.expect(response.json().playerid).to.eql(playerId);",
+                  "  });",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "description": "Send the URL-encoded name without a body. The first request assigns a UUID. The test repeats the lookup to verify that the UUID stays the same."
+        },
+        {
           "name": "Get all players",
           "description": "GET /v1/players (PlayerController.getPlayers). 200: {\"list\":[{\"playerid\":\"...\"}],\"msg\":\"Records found.\"}",
           "request": {
@@ -257,8 +291,33 @@
     },
     {
       "name": "Error simulations",
-      "description": "Requests that deliberately trigger the global ExceptionMapper providers: 404 RecordNotFoundExceptionMapper, 400 ConstraintViolationExceptionMapper / InvalidRequestExceptionMapper, and 400 ProcessingExceptionMapper.",
+      "description": "Requests that deliberately trigger the global ExceptionMapper providers: 404 InvalidUuidExceptionMapper / RecordNotFoundExceptionMapper, 400 ConstraintViolationExceptionMapper / InvalidRequestExceptionMapper, and 400 ProcessingExceptionMapper.",
       "item": [
+        {
+          "name": "400 - Player name contains a comma",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/players/Alex%2CLee/resolve"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 400', function () { pm.response.to.have.status(400); });",
+                  "pm.test('Invalid name is rejected', function () { pm.expect(pm.response.json().msg).to.eql('Record could not be saved.'); });"
+                ]
+              }
+            }
+          ]
+        },
         {
           "name": "404 - Malformed UUID path variable",
           "description": "GET /games/not-a-uuid. A malformed UUID cannot address a resource; JAX-RS returns 404 with the generic error body. Expected: 404 {\"msg\":\"The server ran into an unexpected exception.\"} via UnexpectedExceptionMapper.",

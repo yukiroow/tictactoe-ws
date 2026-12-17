@@ -4,8 +4,11 @@ import com.svi.service.PlayerService;
 
 import javax.inject.Inject;
 import javax.validation.constraints.Min;
+import javax.validation.constraints.NotBlank;
+import javax.validation.constraints.Pattern;
 import javax.ws.rs.DefaultValue;
 import javax.ws.rs.GET;
+import javax.ws.rs.POST;
 import javax.ws.rs.Path;
 import javax.ws.rs.PathParam;
 import javax.ws.rs.Produces;
@@ -20,6 +23,13 @@ public class PlayerController {
     @Inject
     public PlayerController(PlayerService playerService) {
         this.playerService = playerService;
+    }
+
+    @POST
+    @Path("/{playerName}/resolve")
+    @Produces(MediaType.APPLICATION_JSON)
+    public Response resolvePlayer(@PathParam("playerName") @NotBlank @Pattern(regexp = "[^,\\r\\n]+") String playerName) {
+        return Response.ok(playerService.resolvePlayer(playerName)).build();
     }
 
     @GET

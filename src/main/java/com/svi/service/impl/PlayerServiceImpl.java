@@ -33,6 +33,11 @@ public class PlayerServiceImpl implements PlayerService {
     }
 
     @Override
+    public PlayerItem resolvePlayer(String playerName) {
+        return playerItemMapper.toPlayerItem(playerRepository.findOrCreatePlayer(playerName.trim()));
+    }
+
+    @Override
     public AllPlayersResponse getPlayers(int page, int limit) {
         List<PlayerItem> players = playerItemMapper.toPlayerItems(playerRepository.getPlayers());
         return new AllPlayersResponse(

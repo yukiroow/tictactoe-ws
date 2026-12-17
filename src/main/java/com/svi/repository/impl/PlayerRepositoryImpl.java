@@ -32,6 +32,40 @@ public class PlayerRepositoryImpl implements PlayerRepository {
     }
 
     @Override
+    public synchronized Player findOrCreatePlayer(String playerName) {
+        Path filePath = appConfig.getPlayersPath();
+        try (BufferedReader reader = Files.newBufferedReader(filePath)) {
+            String line;
+            while ((line = reader.readLine()) != null) {
+                if (line.trim().isEmpty()) {
+                    continue;
+                }
+                String[] fields = line.split(",", -1);
+                if (fields.length != 2 || fields[1].trim().isEmpty()) {
+                    throw new IllegalArgumentException(ErrorMessage.INVALID_PLAYER_RECORD);
+                }
+                UUID playerId = UUID.fromString(fields[0]);
+                if (fields[1].equals(playerName)) {
+                    return new Player(playerId, playerName);
+                }
+            }
+        } catch (IllegalArgumentException e) {
+            throw new RecordReadException(ErrorMessage.INVALID_PLAYER_RECORD, e);
+        } catch (IOException e) {
+            throw new RecordReadException(String.format(ErrorMessage.PLAYER_RECORD_READ_FAILED, filePath), e);
+        }
+
+        UUID playerId = UUID.randomUUID();
+        try (BufferedWriter writer = Files.newBufferedWriter(filePath, StandardOpenOption.APPEND)) {
+            writer.write(playerId + "," + playerName);
+            writer.newLine();
+        } catch (IOException e) {
+            throw new RecordWriteException(String.format(ErrorMessage.PLAYER_RECORD_WRITE_FAILED, filePath), e);
+        }
+        return new Player(playerId, playerName);
+    }
+
+    @Override
     public List<Player> getPlayers() {
         List<Player> players = new ArrayList<>();
 
