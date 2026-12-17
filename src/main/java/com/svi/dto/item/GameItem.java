@@ -2,13 +2,13 @@ package com.svi.dto.item;
 
 import javax.json.bind.annotation.JsonbProperty;
 
-public class PlayerGameItem {
+public class GameItem {
     private String gameId;
 
-    public PlayerGameItem() {
+    public GameItem() {
     }
 
-    public PlayerGameItem(String gameId) {
+    public GameItem(String gameId) {
         this.gameId = gameId;
     }
 

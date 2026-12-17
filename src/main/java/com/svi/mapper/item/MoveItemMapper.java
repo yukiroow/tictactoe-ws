@@ -2,7 +2,6 @@ package com.svi.mapper.item;
 
 import com.svi.constant.DateTimeFormat;
 import com.svi.dto.item.MoveItem;
-import com.svi.model.Game;
 import com.svi.model.Move;
 
 import javax.enterprise.context.ApplicationScoped;
@@ -22,10 +21,10 @@ public class MoveItemMapper {
                 move.getDateSave().format(DateTimeFormat.RECORD_FORMATTER));
     }
 
-    public List<MoveItem> toMoveItems(Game game) {
+    public List<MoveItem> toMoveItems(UUID gameId, List<Move> gameMoves) {
         List<MoveItem> moves = new ArrayList<>();
-        for (Move move : game.getMoves()) {
-            moves.add(toMoveItem(game.getGameId(), move));
+        for (Move move : gameMoves) {
+            moves.add(toMoveItem(gameId, move));
         }
         return moves;
     }

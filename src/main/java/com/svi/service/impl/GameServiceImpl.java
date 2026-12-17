@@ -2,17 +2,18 @@ package com.svi.service.impl;
 
 import com.svi.constant.ErrorMessage;
 import com.svi.constant.SuccessMessage;
-import com.svi.dto.item.MoveItem;
-import com.svi.dto.item.PlayerGameItem;
+import com.svi.dto.item.GameItem;
 import com.svi.dto.request.SaveMoveRequest;
 import com.svi.dto.response.GameResponse;
-import com.svi.dto.response.PlayerGamesResponse;
+import com.svi.dto.response.GamesResponse;
 import com.svi.dto.response.SaveMoveResponse;
+import com.svi.exceptions.InvalidPlayerException;
 import com.svi.exceptions.InvalidPositionException;
-import com.svi.exceptions.RecordNotFoundException;
+import com.svi.exceptions.InvalidSymbolException;
 import com.svi.exceptions.InvalidUuidException;
+import com.svi.exceptions.RecordNotFoundException;
+import com.svi.mapper.item.GameItemMapper;
 import com.svi.mapper.item.MoveItemMapper;
-import com.svi.mapper.item.PlayerGameItemMapper;
 import com.svi.mapper.request.SaveMoveRequestMapper;
 import com.svi.model.Game;
 import com.svi.model.Lobby;
@@ -34,45 +35,45 @@ public class GameServiceImpl implements GameService {
     private final GameRepository gameRepository;
     private final PlayerRepository playerRepository;
     private final MoveItemMapper moveItemMapper;
-    private final PlayerGameItemMapper playerGameItemMapper;
+    private final GameItemMapper gameItemMapper;
     private final SaveMoveRequestMapper saveMoveRequestMapper;
 
     @Inject
     public GameServiceImpl(GameRepository gameRepository, PlayerRepository playerRepository,
                            MoveItemMapper moveItemMapper, SaveMoveRequestMapper saveMoveRequestMapper,
-                           PlayerGameItemMapper playerGameItemMapper) {
+                           GameItemMapper gameItemMapper) {
         this.gameRepository = gameRepository;
         this.playerRepository = playerRepository;
         this.moveItemMapper = moveItemMapper;
-        this.playerGameItemMapper = playerGameItemMapper;
+        this.gameItemMapper = gameItemMapper;
         this.saveMoveRequestMapper = saveMoveRequestMapper;
     }
 
     @Override
-    public PlayerGameItem createLobby(String lobbyCode, String creatorId) {
+    public GameItem createLobby(String lobbyCode, String creatorId) {
         UUID playerId = parsePlayerId(creatorId);
-        return playerGameItemMapper.toPlayerGameItem(gameRepository.createLobby(lobbyCode.trim(), playerId));
+        return gameItemMapper.toGameItem(gameRepository.createLobby(lobbyCode.trim(), playerId));
     }
 
     @Override
-    public PlayerGameItem resolveLobby(String lobbyCode, String joinerId) {
+    public GameItem resolveLobby(String lobbyCode, String joinerId) {
         UUID playerId = parsePlayerId(joinerId);
         Lobby lobby = gameRepository.findLatestLobby(lobbyCode.trim());
         if (playerId.equals(lobby.getCreatorId())) {
-            throw new IllegalArgumentException(ErrorMessage.RECORD_COULD_NOT_BE_SAVED);
+            throw new InvalidPlayerException(ErrorMessage.CREATOR_CANNOT_JOIN);
         }
-        return playerGameItemMapper.toPlayerGameItem(lobby.getGameId());
+        return gameItemMapper.toGameItem(lobby.getGameId());
     }
 
     private UUID parsePlayerId(String value) {
-        return UuidUtil.parse(value).orElseThrow(() -> new IllegalArgumentException(ErrorMessage.RECORD_COULD_NOT_BE_SAVED));
+        return UuidUtil.parse(value).orElseThrow(() -> new InvalidPlayerException(ErrorMessage.INVALID_PLAYER_ID));
     }
 
     @Override
-    public PlayerGamesResponse getGames(int page, int limit) {
+    public GamesResponse getGames(int page, int limit) {
         List<UUID> gameIds = gameRepository.getGameIds();
-        return new PlayerGamesResponse(
-                playerGameItemMapper.toPlayerGameItems(Pagination.page(gameIds, page, limit)),
+        return new GamesResponse(
+                gameItemMapper.toGameItems(Pagination.page(gameIds, page, limit)),
                 SuccessMessage.RECORDS_FOUND,
                 page,
                 gameIds.size());
@@ -82,8 +83,12 @@ public class GameServiceImpl implements GameService {
     public GameResponse getGame(String gameId, int page, int limit) {
         UUID id = UuidUtil.parse(gameId).orElseThrow(InvalidUuidException::new);
         Game game = gameRepository.getGame(id);
-        List<MoveItem> moves = moveItemMapper.toMoveItems(game);
-        return new GameResponse(Pagination.page(moves, page, limit), SuccessMessage.RECORDS_FOUND, page, moves.size());
+        List<Move> moves = game.getMoves();
+        return new GameResponse(
+                moveItemMapper.toMoveItems(game.getGameId(), Pagination.page(moves, page, limit)),
+                SuccessMessage.RECORDS_FOUND,
+                page,
+                moves.size());
     }
 
     @Override
@@ -102,7 +107,7 @@ public class GameServiceImpl implements GameService {
     private void validateMove(UUID gameId, Move move) {
         UUID playerId = move.getPlayer().getPlayerId();
         if (gameId.equals(playerId)) {
-            throw new IllegalArgumentException(ErrorMessage.RECORD_COULD_NOT_BE_SAVED);
+            throw new InvalidPlayerException(ErrorMessage.GAME_PLAYER_ID_CONFLICT);
         }
         Game game;
         try {
@@ -117,7 +122,7 @@ public class GameServiceImpl implements GameService {
             boolean samePlayer = current.getPlayer().getPlayerId().equals(playerId);
             boolean sameSymbol = current.getSymbol() == move.getSymbol();
             if (samePlayer != sameSymbol) {
-                throw new IllegalArgumentException(ErrorMessage.RECORD_COULD_NOT_BE_SAVED);
+                throw new InvalidSymbolException(samePlayer ? ErrorMessage.SYMBOL_CHANGE : ErrorMessage.SYMBOL_TAKEN);
             }
         }
     }

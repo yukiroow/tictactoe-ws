@@ -1,14 +1,13 @@
 package com.svi.service.impl;
 
 import com.svi.constant.SuccessMessage;
-import com.svi.dto.item.PlayerGameItem;
 import com.svi.dto.item.PlayerItem;
-import com.svi.dto.item.PlayerListItem;
 import com.svi.dto.response.AllPlayersResponse;
-import com.svi.dto.response.PlayerGamesResponse;
+import com.svi.dto.response.GamesResponse;
 import com.svi.exceptions.InvalidUuidException;
-import com.svi.mapper.item.PlayerGameItemMapper;
+import com.svi.mapper.item.GameItemMapper;
 import com.svi.mapper.item.PlayerItemMapper;
+import com.svi.model.Player;
 import com.svi.repository.PlayerRepository;
 import com.svi.service.PlayerService;
 import com.svi.util.Pagination;
@@ -23,14 +22,14 @@ import java.util.UUID;
 public class PlayerServiceImpl implements PlayerService {
     private final PlayerRepository playerRepository;
     private final PlayerItemMapper playerItemMapper;
-    private final PlayerGameItemMapper playerGameItemMapper;
+    private final GameItemMapper gameItemMapper;
 
     @Inject
     public PlayerServiceImpl(PlayerRepository playerRepository, PlayerItemMapper playerItemMapper,
-                             PlayerGameItemMapper playerGameItemMapper) {
+                             GameItemMapper gameItemMapper) {
         this.playerRepository = playerRepository;
         this.playerItemMapper = playerItemMapper;
-        this.playerGameItemMapper = playerGameItemMapper;
+        this.gameItemMapper = gameItemMapper;
     }
 
     @Override
@@ -40,23 +39,22 @@ public class PlayerServiceImpl implements PlayerService {
 
     @Override
     public AllPlayersResponse getPlayers(int page, int limit) {
-        List<PlayerListItem> players = playerItemMapper.toPlayerItems(playerRepository.getPlayers());
+        List<Player> players = playerRepository.getPlayers();
         return new AllPlayersResponse(
-                Pagination.page(players, page, limit),
+                playerItemMapper.toPlayerItems(Pagination.page(players, page, limit)),
                 SuccessMessage.RECORDS_FOUND,
                 page,
                 players.size());
     }
 
     @Override
-    public PlayerGamesResponse getPlayerGames(String playerId, int page, int limit) {
+    public GamesResponse getPlayerGames(String playerId, int page, int limit) {
         UUID id = UuidUtil.parse(playerId).orElseThrow(InvalidUuidException::new);
-        List<PlayerGameItem> games = playerGameItemMapper.toPlayerGameItems(
-                playerRepository.getPlayerGames(id));
-        return new PlayerGamesResponse(
-                Pagination.page(games, page, limit),
+        List<UUID> gameIds = playerRepository.getPlayerGames(id);
+        return new GamesResponse(
+                gameItemMapper.toGameItems(Pagination.page(gameIds, page, limit)),
                 SuccessMessage.RECORDS_FOUND,
                 page,
-                games.size());
+                gameIds.size());
     }
 }
