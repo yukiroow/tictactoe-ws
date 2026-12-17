@@ -1,11 +1,14 @@
 {
   "info": {
     "name": "Tic Tac Toe WS",
-    "description": "Endpoints deployed on Payara5 under /tictactoe-ws/api/v1 (context root + @ApplicationPath + controller routes). Only baseUrl is a collection variable; reads use sample records in domain1/records. Run the Games folder together to create and resolve DEMO42 before saving a move and testing occupied positions. The Error simulations folder exercises 400 and 404 responses.",
+    "description": "Run the full collection in order against a test instance. No sample records are required. Each run resolves two players, creates two games under one unique code, saves two moves in the newest game and checks history. The API retains these records. Set baseUrl to your deployment. IDs and the lobby code are local to the run.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
-    { "key": "baseUrl", "value": "http://localhost:8080/tictactoe-ws/api/v1" }
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080/tictactoe-ws/api/v1"
+    }
   ],
   "item": [
     {
@@ -16,7 +19,12 @@
           "description": "GET /v1/health (HealthController.getHealth). 200: {\"msg\":\"OK\"}",
           "request": {
             "method": "GET",
-            "header": [{ "key": "Accept", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
             "url": "{{baseUrl}}/health"
           },
           "event": [
@@ -38,7 +46,8 @@
       "name": "Players",
       "item": [
         {
-          "name": "Resolve player by name",
+          "name": "Resolve creator",
+          "description": "Resolve the URL-encoded name without a request body. Use the returned playerid when saving moves.",
           "request": {
             "method": "POST",
             "header": [
@@ -47,7 +56,7 @@
                 "value": "application/json"
               }
             ],
-            "url": "{{baseUrl}}/players/Alex%20Lee/resolve"
+            "url": "{{baseUrl}}/players/Postman%20Alex/resolve"
           },
           "event": [
             {
@@ -55,60 +64,30 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });",
-                  "pm.test('Player ID is a UUID', function () { pm.expect(pm.response.json().playerid).to.match(/^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i); });",
-                  "const playerId = pm.response.json().playerid;",
-                  "pm.sendRequest({method: 'POST', url: pm.variables.replaceIn(pm.request.url.toString())}, function (error, response) {",
-                  "  pm.test('Same name returns the same player ID', function () {",
-                  "    pm.expect(error).to.not.exist;",
-                  "    pm.expect(response.code).to.eql(200);",
-                  "    pm.expect(response.json().playerid).to.eql(playerId);",
-                  "  });",
-                  "});"
-                ]
-              }
-            }
-          ],
-          "description": "Send the URL-encoded name without a body. The first request assigns a UUID. The test repeats the lookup to verify that the UUID stays the same."
-        },
-        {
-          "name": "Get all players",
-          "description": "Lists players with game history. Each entry includes playerid and playername. The name is null if neither the registry nor saved moves provide one.",
-          "request": {
-            "method": "GET",
-            "header": [{ "key": "Accept", "value": "application/json" }],
-            "url": "{{baseUrl}}/players?page=1&limit=10"
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });",
-                  "pm.test('Message is Records found.', function () { pm.expect(pm.response.json().msg).to.eql('Records found.'); });",
-                  "pm.test('data is an array', function () { pm.expect(pm.response.json().list).to.be.an('array'); });",
-                  "pm.test('Every player has an ID and a username field', function () {",
-                  "  pm.response.json().list.forEach(function (player) {",
-                  "    pm.expect(player.playerid).to.match(/^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i);",
-                  "    if (player.playername !== null) pm.expect(player.playername).to.match(/\\S/);",
-                  "  });",
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "const player = pm.response.json();",
+                  "pm.test('Resolver returns only a player UUID', function () {",
+                  "  pm.expect(Object.keys(player)).to.eql(['playerid']);",
+                  "  pm.expect(player.playerid).to.match(/^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i);",
                   "});",
-                  "pm.test('Page is 1', function () { pm.expect(pm.response.json().page).to.eql(1); });",
-                  "pm.test('Total covers the returned list', function () { pm.expect(pm.response.json().total).to.be.at.least(pm.response.json().list.length); });",
-                  "pm.test('List respects the limit of 10', function () { pm.expect(pm.response.json().list.length).to.be.at.most(10); });"
+                  "pm.variables.set('creatorId', player.playerid);"
                 ]
               }
             }
           ]
         },
         {
-          "name": "Get all players - page 2",
-          "description": "GET /v1/players?page=2&limit=3 (PlayerController.getPlayers). Eight sample players in the current records set, so page 2 returns players 4-6 with total 8.",
+          "name": "Resolve creator again",
+          "description": "Resolve the URL-encoded name without a request body. Use the returned playerid when saving moves.",
           "request": {
-            "method": "GET",
-            "header": [{ "key": "Accept", "value": "application/json" }],
-            "url": "{{baseUrl}}/players?page=2&limit=3"
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/players/Postman%20Alex/resolve"
           },
           "event": [
             {
@@ -116,28 +95,30 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });",
-                  "pm.test('Message is Records found.', function () { pm.expect(pm.response.json().msg).to.eql('Records found.'); });",
-                  "pm.test('Page is 2', function () { pm.expect(pm.response.json().page).to.eql(2); });",
-                  "pm.test('Total is 8', function () { pm.expect(pm.response.json().total).to.eql(8); });",
-                  "pm.test('Three players returned', function () { pm.expect(pm.response.json().list.length).to.eql(3); });",
-                  "pm.test('First player on page 2 is Player-04', function () {",
-                  "  const player = pm.response.json().list[0];",
-                  "  pm.expect(player.playerid).to.eql('aaaaaaaa-0000-4000-8000-000000000004');",
-                  "  pm.expect(player.playername).to.eql('Player-04');",
-                  "});"
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "const player = pm.response.json();",
+                  "pm.test('Resolver returns only a player UUID', function () {",
+                  "  pm.expect(Object.keys(player)).to.eql(['playerid']);",
+                  "  pm.expect(player.playerid).to.match(/^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i);",
+                  "});",
+                  "pm.test('Same name returns the same UUID', function () { pm.expect(player.playerid).to.eql(pm.variables.get('creatorId')); });"
                 ]
               }
             }
           ]
         },
         {
-          "name": "Get player games",
-          "description": "GET /v1/players/{playerid}/games (PlayerController.getPlayerGames). Uses sample player aaaaaaaa-0000-4000-8000-000000000001. 200: {\"list\":[{\"gameid\":\"...\"}],\"msg\":\"Records found.\"}",
+          "name": "Resolve joiner",
+          "description": "Resolve the URL-encoded name without a request body. Use the returned playerid when saving moves.",
           "request": {
-            "method": "GET",
-            "header": [{ "key": "Accept", "value": "application/json" }],
-            "url": "{{baseUrl}}/players/aaaaaaaa-0000-4000-8000-000000000001/games?page=1&limit=10"
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/players/Postman%20Blair/resolve"
           },
           "event": [
             {
@@ -145,36 +126,14 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });",
-                  "pm.test('Message is Records found.', function () { pm.expect(pm.response.json().msg).to.eql('Records found.'); });",
-                  "pm.test('data is an array', function () { pm.expect(pm.response.json().list).to.be.an('array'); });",
-                  "pm.test('Page is 1', function () { pm.expect(pm.response.json().page).to.eql(1); });",
-                  "pm.test('Total covers the returned list', function () { pm.expect(pm.response.json().total).to.be.at.least(pm.response.json().list.length); });",
-                  "pm.test('List respects the limit of 10', function () { pm.expect(pm.response.json().list.length).to.be.at.most(10); });"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "name": "Get player games - page 2",
-          "description": "GET /v1/players/{playerid}/games?page=2&limit=10 (PlayerController.getPlayerGames). Sample player 0001 has 13 games, so page 2 returns the remaining 3 with total 13.",
-          "request": {
-            "method": "GET",
-            "header": [{ "key": "Accept", "value": "application/json" }],
-            "url": "{{baseUrl}}/players/aaaaaaaa-0000-4000-8000-000000000001/games?page=2&limit=10"
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });",
-                  "pm.test('Message is Records found.', function () { pm.expect(pm.response.json().msg).to.eql('Records found.'); });",
-                  "pm.test('Page is 2', function () { pm.expect(pm.response.json().page).to.eql(2); });",
-                  "pm.test('Total is 13', function () { pm.expect(pm.response.json().total).to.eql(13); });",
-                  "pm.test('Three games returned', function () { pm.expect(pm.response.json().list.length).to.eql(3); });"
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "const player = pm.response.json();",
+                  "pm.test('Resolver returns only a player UUID', function () {",
+                  "  pm.expect(Object.keys(player)).to.eql(['playerid']);",
+                  "  pm.expect(player.playerid).to.match(/^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i);",
+                  "});",
+                  "pm.variables.set('joinerId', player.playerid);",
+                  "pm.test('Players have distinct IDs', function () { pm.expect(player.playerid).to.not.eql(pm.variables.get('creatorId')); });"
                 ]
               }
             }
@@ -186,70 +145,80 @@
       "name": "Games",
       "item": [
         {
-          "name": "Get game details",
-          "description": "GET /v1/games/{gameid} (GameController.getGame). Uses sample game 00000000-0000-4000-8000-000000000001 with six saved moves. 200: {\"list\":[{\"gameid\":\"...\",\"playerid\":\"...\",\"playername\":\"...\",\"symbol\":\"X\",\"location\":4,\"datesave\":\"...\"}],\"msg\":\"Records found.\"}",
-          "request": {
-            "method": "GET",
-            "header": [{ "key": "Accept", "value": "application/json" }],
-            "url": "{{baseUrl}}/games/00000000-0000-4000-8000-000000000001?page=1&limit=10"
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });",
-                  "pm.test('Message is Records found.', function () { pm.expect(pm.response.json().msg).to.eql('Records found.'); });",
-                  "pm.test('data is an array', function () { pm.expect(pm.response.json().list).to.be.an('array'); });",
-                  "pm.test('Page is 1', function () { pm.expect(pm.response.json().page).to.eql(1); });",
-                  "pm.test('Total covers the returned list', function () { pm.expect(pm.response.json().total).to.be.at.least(pm.response.json().list.length); });",
-                  "pm.test('List respects the limit of 10', function () { pm.expect(pm.response.json().list.length).to.be.at.most(10); });"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "name": "Get game details - page 2",
-          "description": "GET /v1/games/{gameid}?page=2&limit=2 (GameController.getGame). Sample game 0001 has six moves, so page 2 returns moves 3-4 with total 6.",
-          "request": {
-            "method": "GET",
-            "header": [{ "key": "Accept", "value": "application/json" }],
-            "url": "{{baseUrl}}/games/00000000-0000-4000-8000-000000000001?page=2&limit=2"
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });",
-                  "pm.test('Message is Records found.', function () { pm.expect(pm.response.json().msg).to.eql('Records found.'); });",
-                  "pm.test('Page is 2', function () { pm.expect(pm.response.json().page).to.eql(2); });",
-                  "pm.test('Total is 6', function () { pm.expect(pm.response.json().total).to.eql(6); });",
-                  "pm.test('Two moves returned', function () { pm.expect(pm.response.json().list.length).to.eql(2); });",
-                  "pm.test('First move on page 2 is at location 5', function () { pm.expect(pm.response.json().list[0].location).to.eql(5); });"
-                ]
-              }
-            }
-          ]
-        },
-        {
           "name": "Create lobby",
+          "description": "The JSON body contains the lobby code. Each successful request creates a new game UUID.",
           "request": {
             "method": "POST",
             "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
               {
                 "key": "Content-Type",
                 "value": "application/json"
               }
             ],
+            "url": "{{baseUrl}}/games/create",
             "body": {
               "mode": "raw",
-              "raw": "{\"lobbycode\":\"DEMO42\"}"
+              "raw": "{\n  \"lobbycode\": \"{{lobbyCode}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.variables.set('lobbyCode', pm.variables.replaceIn('{{$guid}}'));"
+                ]
+              }
             },
-            "url": "{{baseUrl}}/games/create"
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "const id = pm.response.json().gameid;",
+                  "pm.test('Game ID is a UUID', function () { pm.expect(id).to.match(/^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i); });",
+                  "pm.variables.set('gameId', id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reuse lobby code",
+          "description": "The JSON body contains the lobby code. Each successful request creates a new game UUID.",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/games/create",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"lobbycode\": \"{{lobbyCode}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
           },
           "event": [
             {
@@ -257,9 +226,11 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });",
-                  "pm.test('New game UUID', function () { pm.expect(pm.response.json().gameid).to.match(/^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i); });",
-                  "pm.variables.set('saveGameId', pm.response.json().gameid);"
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "const id = pm.response.json().gameid;",
+                  "pm.test('Game ID is a UUID', function () { pm.expect(id).to.match(/^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i); });",
+                  "pm.test('Reusing a code creates another game', function () { pm.expect(id).to.not.eql(pm.variables.get('gameId')); });",
+                  "pm.variables.set('gameId', id);"
                 ]
               }
             }
@@ -267,6 +238,7 @@
         },
         {
           "name": "Resolve lobby by code",
+          "description": "Resolve the newest game UUID without a request body.",
           "request": {
             "method": "POST",
             "header": [
@@ -275,7 +247,7 @@
                 "value": "application/json"
               }
             ],
-            "url": "{{baseUrl}}/games/DEMO42/resolve"
+            "url": "{{baseUrl}}/games/{{lobbyCode}}/resolve"
           },
           "event": [
             {
@@ -283,28 +255,38 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });",
-                  "pm.test('Lobby resolves to the newest game', function () { pm.expect(pm.response.json().gameid).to.eql(pm.variables.get('saveGameId')); });"
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Newest game is available before any moves', function () { pm.expect(pm.response.json().gameid).to.eql(pm.variables.get('gameId')); });"
                 ]
               }
             }
           ]
         },
         {
-          "name": "Save move",
-          "description": "POST /v1/games/save (GameController.saveGameMove). Appends one move to <gameid>.txt and registers the game once in <playerid>.txt. datesave format: yyyy-MM-dd HH:mm:ss. 200: {\"msg\":\"Record saved.\"}",
+          "name": "Save creator move",
+          "description": "Use the same gameid for both players and the playerid resolved for this name.",
           "request": {
             "method": "POST",
             "header": [
-              { "key": "Content-Type", "value": "application/json" },
-              { "key": "Accept", "value": "application/json" }
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
             ],
+            "url": "{{baseUrl}}/games/save",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"gameid\": \"{{saveGameId}}\",\n  \"playerid\": \"aaaaaaaa-0000-4000-8000-000000000001\",\n  \"playername\": \"Player-01\",\n  \"symbol\": \"X\",\n  \"location\": 4,\n  \"datesave\": \"2026-12-16 12:00:00\"\n}",
-              "options": { "raw": { "language": "json" } }
-            },
-            "url": "{{baseUrl}}/games/save"
+              "raw": "{\n  \"gameid\": \"{{gameId}}\",\n  \"playerid\": \"{{creatorId}}\",\n  \"playername\": \"Postman Alex\",\n  \"symbol\": \"X\",\n  \"location\": 4,\n  \"datesave\": \"2026-12-16 12:00:00\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
           },
           "event": [
             {
@@ -312,8 +294,47 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });",
-                  "pm.test('Message is Record saved.', function () { pm.expect(pm.response.json().msg).to.eql('Record saved.'); });"
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Move saved', function () { pm.expect(pm.response.json().msg).to.eql('Record saved.'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Save joiner move",
+          "description": "Use the same gameid for both players and the playerid resolved for this name.",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/games/save",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"gameid\": \"{{gameId}}\",\n  \"playerid\": \"{{joinerId}}\",\n  \"playername\": \"Postman Blair\",\n  \"symbol\": \"O\",\n  \"location\": 0,\n  \"datesave\": \"2026-12-16 12:00:01\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Move saved', function () { pm.expect(pm.response.json().msg).to.eql('Record saved.'); });"
                 ]
               }
             }
@@ -321,19 +342,29 @@
         },
         {
           "name": "400 - Occupied position",
-          "description": "Repeat the Save move request in the same collection run.",
+          "description": "Repeat the first move after saving both moves.",
           "request": {
             "method": "POST",
             "header": [
-              { "key": "Content-Type", "value": "application/json" },
-              { "key": "Accept", "value": "application/json" }
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
             ],
+            "url": "{{baseUrl}}/games/save",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"gameid\": \"{{saveGameId}}\",\n  \"playerid\": \"aaaaaaaa-0000-4000-8000-000000000001\",\n  \"playername\": \"Player-01\",\n  \"symbol\": \"X\",\n  \"location\": 4,\n  \"datesave\": \"2026-12-16 12:00:00\"\n}",
-              "options": { "raw": { "language": "json" } }
-            },
-            "url": "{{baseUrl}}/games/save"
+              "raw": "{\n  \"gameid\": \"{{gameId}}\",\n  \"playerid\": \"{{creatorId}}\",\n  \"playername\": \"Postman Alex\",\n  \"symbol\": \"X\",\n  \"location\": 4,\n  \"datesave\": \"2026-12-16 12:00:00\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
           },
           "event": [
             {
@@ -341,8 +372,315 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Status is 400', function () { pm.response.to.have.status(400); });",
-                  "pm.test('Message is Record could not be saved.', function () { pm.expect(pm.response.json().msg).to.eql('Record could not be saved.'); });"
+                  "pm.test('HTTP 400', function () { pm.response.to.have.status(400); });",
+                  "pm.test('Validation message', function () { pm.expect(pm.response.json().msg).to.eql('Record could not be saved.'); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "History",
+      "item": [
+        {
+          "name": "Get players - first page",
+          "description": "Read the total for the full list check later in this run.",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/players?page=1&limit=1"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "const data = pm.response.json();",
+                  "pm.test('Records and pagination', function () {",
+                  "  pm.expect(data.msg).to.eql('Records found.');",
+                  "  pm.expect(data.page).to.eql(1);",
+                  "  pm.expect(data.list).to.be.an('array');",
+                  "  pm.expect(data.total).to.be.at.least(0);",
+                  "  pm.expect(data.list.length).to.eql(Math.min(1, Math.max(0, data.total - 0)));",
+                  "});",
+                  "pm.test('Each player has an ID and username field', function () {",
+                  "  data.list.forEach(function (p) {",
+                  "    pm.expect(p.playerid).to.match(/^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i);",
+                  "    if (p.playername !== null) pm.expect(p.playername).to.match(/\\S/);",
+                  "  });",
+                  "});",
+                  "pm.variables.set('playerCount', Math.max(data.total, 1));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get all players",
+          "description": "Fetch all players on the test instance to verify both usernames regardless of record order. Older records can have a null name.",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/players?page=1&limit={{playerCount}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "const data = pm.response.json();",
+                  "pm.test('Records and pagination', function () {",
+                  "  pm.expect(data.msg).to.eql('Records found.');",
+                  "  pm.expect(data.page).to.eql(1);",
+                  "  pm.expect(data.list).to.be.an('array');",
+                  "  pm.expect(data.total).to.be.at.least(0);",
+                  "  pm.expect(data.list.length).to.eql(Math.min(Number(pm.variables.get('playerCount')), Math.max(0, data.total - 0)));",
+                  "});",
+                  "pm.test('Each player has an ID and username field', function () {",
+                  "  data.list.forEach(function (p) {",
+                  "    pm.expect(p.playerid).to.match(/^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i);",
+                  "    if (p.playername !== null) pm.expect(p.playername).to.match(/\\S/);",
+                  "  });",
+                  "});",
+                  "pm.test('Both player IDs match their registered names', function () {",
+                  "  const byId = new Map(data.list.map(p => [p.playerid, p.playername]));",
+                  "  pm.expect(byId.get(pm.variables.get('creatorId'))).to.eql('Postman Alex');",
+                  "  pm.expect(byId.get(pm.variables.get('joinerId'))).to.eql('Postman Blair');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get all players - page 2",
+          "description": "Check the second player without assuming a fixed sort order.",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/players?page=2&limit=1"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "const data = pm.response.json();",
+                  "pm.test('Records and pagination', function () {",
+                  "  pm.expect(data.msg).to.eql('Records found.');",
+                  "  pm.expect(data.page).to.eql(2);",
+                  "  pm.expect(data.list).to.be.an('array');",
+                  "  pm.expect(data.total).to.be.at.least(0);",
+                  "  pm.expect(data.list.length).to.eql(Math.min(1, Math.max(0, data.total - 1)));",
+                  "});",
+                  "pm.test('Each player has an ID and username field', function () {",
+                  "  data.list.forEach(function (p) {",
+                  "    pm.expect(p.playerid).to.match(/^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i);",
+                  "    if (p.playername !== null) pm.expect(p.playername).to.match(/\\S/);",
+                  "  });",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get player games - first page",
+          "description": "Read the total for the full list check later in this run.",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/players/{{creatorId}}/games?page=1&limit=1"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "const data = pm.response.json();",
+                  "pm.test('Records and pagination', function () {",
+                  "  pm.expect(data.msg).to.eql('Records found.');",
+                  "  pm.expect(data.page).to.eql(1);",
+                  "  pm.expect(data.list).to.be.an('array');",
+                  "  pm.expect(data.total).to.be.at.least(0);",
+                  "  pm.expect(data.list.length).to.eql(Math.min(1, Math.max(0, data.total - 0)));",
+                  "});",
+                  "pm.test('Game IDs are UUIDs', function () { data.list.forEach(g => pm.expect(g.gameid).to.match(/^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i)); });",
+                  "pm.variables.set('gameCount', Math.max(data.total, 1));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get player games",
+          "description": "Verify the creator history even when earlier runs have saved other games.",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/players/{{creatorId}}/games?page=1&limit={{gameCount}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "const data = pm.response.json();",
+                  "pm.test('Records and pagination', function () {",
+                  "  pm.expect(data.msg).to.eql('Records found.');",
+                  "  pm.expect(data.page).to.eql(1);",
+                  "  pm.expect(data.list).to.be.an('array');",
+                  "  pm.expect(data.total).to.be.at.least(0);",
+                  "  pm.expect(data.list.length).to.eql(Math.min(Number(pm.variables.get('gameCount')), Math.max(0, data.total - 0)));",
+                  "});",
+                  "pm.test('Current game is registered once', function () { pm.expect(data.list.filter(g => g.gameid === pm.variables.get('gameId')).length).to.eql(1); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get player games - page 2",
+          "description": "An empty second page is valid when the player has only one game.",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/players/{{creatorId}}/games?page=2&limit=1"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "const data = pm.response.json();",
+                  "pm.test('Records and pagination', function () {",
+                  "  pm.expect(data.msg).to.eql('Records found.');",
+                  "  pm.expect(data.page).to.eql(2);",
+                  "  pm.expect(data.list).to.be.an('array');",
+                  "  pm.expect(data.total).to.be.at.least(0);",
+                  "  pm.expect(data.list.length).to.eql(Math.min(1, Math.max(0, data.total - 1)));",
+                  "});",
+                  "pm.test('Game IDs are UUIDs', function () { data.list.forEach(g => pm.expect(g.gameid).to.match(/^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i)); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get game details",
+          "description": "Check all six fields of each returned move.",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/games/{{gameId}}?page=1&limit=10"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "const data = pm.response.json();",
+                  "pm.test('Records and pagination', function () {",
+                  "  pm.expect(data.msg).to.eql('Records found.');",
+                  "  pm.expect(data.page).to.eql(1);",
+                  "  pm.expect(data.list).to.be.an('array');",
+                  "  pm.expect(data.total).to.be.at.least(0);",
+                  "  pm.expect(data.list.length).to.eql(Math.min(10, Math.max(0, data.total - 0)));",
+                  "});",
+                  "pm.test('Only the two accepted moves are recorded in order', function () {",
+                  "  pm.expect(data.total).to.eql(2);",
+                  "  const expected = JSON.parse(pm.variables.replaceIn('[{\"gameid\":\"{{gameId}}\",\"playerid\":\"{{creatorId}}\",\"playername\":\"Postman Alex\",\"symbol\":\"X\",\"location\":4,\"datesave\":\"2026-12-16 12:00:00\"},{\"gameid\":\"{{gameId}}\",\"playerid\":\"{{joinerId}}\",\"playername\":\"Postman Blair\",\"symbol\":\"O\",\"location\":0,\"datesave\":\"2026-12-16 12:00:01\"}]'));",
+                  "  pm.expect(data.list).to.eql(expected);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get game details - page 2",
+          "description": "Check all six fields of each returned move.",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/games/{{gameId}}?page=2&limit=1"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "const data = pm.response.json();",
+                  "pm.test('Records and pagination', function () {",
+                  "  pm.expect(data.msg).to.eql('Records found.');",
+                  "  pm.expect(data.page).to.eql(2);",
+                  "  pm.expect(data.list).to.be.an('array');",
+                  "  pm.expect(data.total).to.be.at.least(0);",
+                  "  pm.expect(data.list.length).to.eql(Math.min(1, Math.max(0, data.total - 1)));",
+                  "});",
+                  "pm.test('Only the two accepted moves are recorded in order', function () {",
+                  "  pm.expect(data.total).to.eql(2);",
+                  "  const expected = JSON.parse(pm.variables.replaceIn('[{\"gameid\":\"{{gameId}}\",\"playerid\":\"{{joinerId}}\",\"playername\":\"Postman Blair\",\"symbol\":\"O\",\"location\":0,\"datesave\":\"2026-12-16 12:00:01\"}]'));",
+                  "  pm.expect(data.list).to.eql(expected);",
+                  "});"
                 ]
               }
             }
@@ -354,6 +692,84 @@
       "name": "Error simulations",
       "description": "Requests that deliberately trigger the global ExceptionMapper providers: 404 InvalidUuidExceptionMapper / RecordNotFoundExceptionMapper, 400 ConstraintViolationExceptionMapper / InvalidRequestExceptionMapper, and 400 ProcessingExceptionMapper.",
       "item": [
+        {
+          "name": "400 - Invalid lobby code",
+          "description": "Lobby codes cannot contain commas.",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/games/create",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"lobbycode\": \"bad,code\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400', function () { pm.response.to.have.status(400); });",
+                  "pm.test('Validation message', function () { pm.expect(pm.response.json().msg).to.eql('Record could not be saved.'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "400 - Missing lobby code",
+          "description": "The lobbycode field is required.",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/games/create",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400', function () { pm.response.to.have.status(400); });",
+                  "pm.test('Validation message', function () { pm.expect(pm.response.json().msg).to.eql('Record could not be saved.'); });"
+                ]
+              }
+            }
+          ]
+        },
         {
           "name": "404 - Unknown lobby code",
           "request": {
@@ -406,10 +822,15 @@
         },
         {
           "name": "404 - Malformed UUID path variable",
-          "description": "GET /games/not-a-uuid. A malformed UUID cannot address a resource; JAX-RS returns 404 with the generic error body. Expected: 404 {\"msg\":\"The server ran into an unexpected exception.\"} via UnexpectedExceptionMapper.",
+          "description": "GET /games/not-a-uuid. A malformed UUID cannot address a resource; JAX-RS returns 404 with the generic error body. Expected: 404 {\"msg\":\"The server ran into an unexpected exception.\"} via InvalidUuidExceptionMapper.",
           "request": {
             "method": "GET",
-            "header": [{ "key": "Accept", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
             "url": "{{baseUrl}}/games/not-a-uuid"
           },
           "event": [
@@ -427,10 +848,15 @@
         },
         {
           "name": "404 - Short UUID in games/1-1-1-1-1",
-          "description": "GET /games/1-1-1-1-1. A malformed UUID cannot address a resource; JAX-RS returns 404 with the generic error body. Expected: 404 {\"msg\":\"The server ran into an unexpected exception.\"} via UnexpectedExceptionMapper.",
+          "description": "GET /games/1-1-1-1-1. A malformed UUID cannot address a resource; JAX-RS returns 404 with the generic error body. Expected: 404 {\"msg\":\"The server ran into an unexpected exception.\"} via InvalidUuidExceptionMapper.",
           "request": {
             "method": "GET",
-            "header": [{ "key": "Accept", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
             "url": "{{baseUrl}}/games/1-1-1-1-1"
           },
           "event": [
@@ -448,10 +874,15 @@
         },
         {
           "name": "404 - Short UUID in players/1-1-1-1-1/games",
-          "description": "GET /players/1-1-1-1-1/games. A malformed UUID cannot address a resource; JAX-RS returns 404 with the generic error body. Expected: 404 {\"msg\":\"The server ran into an unexpected exception.\"} via UnexpectedExceptionMapper.",
+          "description": "GET /players/1-1-1-1-1/games. A malformed UUID cannot address a resource; JAX-RS returns 404 with the generic error body. Expected: 404 {\"msg\":\"The server ran into an unexpected exception.\"} via InvalidUuidExceptionMapper.",
           "request": {
             "method": "GET",
-            "header": [{ "key": "Accept", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
             "url": "{{baseUrl}}/players/1-1-1-1-1/games"
           },
           "event": [
@@ -473,13 +904,23 @@
           "request": {
             "method": "POST",
             "header": [
-              { "key": "Content-Type", "value": "application/json" },
-              { "key": "Accept", "value": "application/json" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
             ],
             "body": {
               "mode": "raw",
               "raw": "{\n  \"gameid\": \"00000000-0000-4000-8000-000000000053\",\n  \"playerid\": \"aaaaaaaa-0000-4000-8000-000000000001\",\n  \"playername\": \"Doe, Jane\",\n  \"symbol\": \"X\",\n  \"location\": 1,\n  \"datesave\": \"2026-12-16 12:00:00\"\n}",
-              "options": { "raw": { "language": "json" } }
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             },
             "url": "{{baseUrl}}/games/save"
           },
@@ -501,8 +942,13 @@
           "description": "GET a gameId with no <gameId>.txt in domain1/records. Expected: 404 {\"msg\":\"Record not found.\"} via RecordNotFoundExceptionMapper.",
           "request": {
             "method": "GET",
-            "header": [{ "key": "Accept", "value": "application/json" }],
-            "url": "{{baseUrl}}/games/99999999-9999-9999-9999-999999999999"
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/games/{{$guid}}"
           },
           "event": [
             {
@@ -522,8 +968,13 @@
           "description": "GET games of a playerId with no <playerId>.txt in domain1/records. Expected: 404 {\"msg\":\"Record not found.\"} via RecordNotFoundExceptionMapper.",
           "request": {
             "method": "GET",
-            "header": [{ "key": "Accept", "value": "application/json" }],
-            "url": "{{baseUrl}}/players/99999999-9999-9999-9999-999999999999/games"
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/players/{{$guid}}/games"
           },
           "event": [
             {
@@ -544,13 +995,23 @@
           "request": {
             "method": "POST",
             "header": [
-              { "key": "Content-Type", "value": "application/json" },
-              { "key": "Accept", "value": "application/json" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
             ],
             "body": {
               "mode": "raw",
               "raw": "{\n  \"gameid\": \"00000000-0000-4000-8000-000000000053\",\n  \"playerid\": \"aaaaaaaa-0000-4000-8000-000000000001\",\n  \"playername\": \"Player-01\",\n  \"symbol\": \"X\",\n  \"datesave\": \"2026-12-16 12:00:00\"\n}",
-              "options": { "raw": { "language": "json" } }
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             },
             "url": "{{baseUrl}}/games/save"
           },
@@ -573,13 +1034,23 @@
           "request": {
             "method": "POST",
             "header": [
-              { "key": "Content-Type", "value": "application/json" },
-              { "key": "Accept", "value": "application/json" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
             ],
             "body": {
               "mode": "raw",
               "raw": "{\n  \"gameid\": \"00000000-0000-4000-8000-000000000053\",\n  \"playerid\": \"aaaaaaaa-0000-4000-8000-000000000001\",\n  \"playername\": \"Player-01\",\n  \"symbol\": \"Z\",\n  \"location\": 1,\n  \"datesave\": \"2026-12-16 12:00:00\"\n}",
-              "options": { "raw": { "language": "json" } }
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             },
             "url": "{{baseUrl}}/games/save"
           },
@@ -602,13 +1073,23 @@
           "request": {
             "method": "POST",
             "header": [
-              { "key": "Content-Type", "value": "application/json" },
-              { "key": "Accept", "value": "application/json" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
             ],
             "body": {
               "mode": "raw",
               "raw": "{\n  \"gameid\": \"00000000-0000-4000-8000-000000000053\",\n  \"playerid\": \"aaaaaaaa-0000-4000-8000-000000000001\",\n  \"playername\": \"Player-01\",\n  \"symbol\": \"X\",\n  \"location\": 99,\n  \"datesave\": \"2026-12-16 12:00:00\"\n}",
-              "options": { "raw": { "language": "json" } }
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             },
             "url": "{{baseUrl}}/games/save"
           },
@@ -631,13 +1112,23 @@
           "request": {
             "method": "POST",
             "header": [
-              { "key": "Content-Type", "value": "application/json" },
-              { "key": "Accept", "value": "application/json" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
             ],
             "body": {
               "mode": "raw",
               "raw": "{\n  \"gameid\": \"not-a-uuid\",\n  \"playerid\": \"aaaaaaaa-0000-4000-8000-000000000001\",\n  \"playername\": \"Player-01\",\n  \"symbol\": \"X\",\n  \"location\": 1,\n  \"datesave\": \"2026-12-16 12:00:00\"\n}",
-              "options": { "raw": { "language": "json" } }
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             },
             "url": "{{baseUrl}}/games/save"
           },
@@ -660,13 +1151,23 @@
           "request": {
             "method": "POST",
             "header": [
-              { "key": "Content-Type", "value": "application/json" },
-              { "key": "Accept", "value": "application/json" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
             ],
             "body": {
               "mode": "raw",
               "raw": "{\n  \"gameid\": \"00000000-0000-4000-8000-000000000053\",\n  \"playerid\": \"aaaaaaaa-0000-4000-8000-000000000001\",\n  \"playername\": \"Player-01\",\n  \"symbol\": \"X\",\n  \"location\": 1,\n  \"datesave\": \"12/16/2026\"\n}",
-              "options": { "raw": { "language": "json" } }
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             },
             "url": "{{baseUrl}}/games/save"
           },
@@ -689,13 +1190,23 @@
           "request": {
             "method": "POST",
             "header": [
-              { "key": "Content-Type", "value": "application/json" },
-              { "key": "Accept", "value": "application/json" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
             ],
             "body": {
               "mode": "raw",
               "raw": "{\n  \"gameid\": \"00000000-0000-4000-8000-000000000053\",\n  \"playerid\": \"aaaaaaaa-0000-4000-8000-000000000001\",\n  \"playername\": \"Player-01\",\n  \"symbol\": \"X\",\n  \"location\": 1,\n  \"datesave\": \"2026-02-30 10:00:00\"\n}",
-              "options": { "raw": { "language": "json" } }
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             },
             "url": "{{baseUrl}}/games/save"
           },
@@ -717,7 +1228,12 @@
           "description": "GET /players with page=0. Pagination starts at page 1. Expected: 400 {\"msg\":\"Record could not be saved.\"} via ConstraintViolationExceptionMapper.",
           "request": {
             "method": "GET",
-            "header": [{ "key": "Accept", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
             "url": "{{baseUrl}}/players?page=0&limit=10"
           },
           "event": [
@@ -739,8 +1255,14 @@
           "request": {
             "method": "POST",
             "header": [
-              { "key": "Content-Type", "value": "application/json" },
-              { "key": "Accept", "value": "application/json" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
             ],
             "url": "{{baseUrl}}/games/save"
           },
@@ -763,13 +1285,23 @@
           "request": {
             "method": "POST",
             "header": [
-              { "key": "Content-Type", "value": "application/json" },
-              { "key": "Accept", "value": "application/json" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
             ],
             "body": {
               "mode": "raw",
               "raw": "{\"gameid\": ",
-              "options": { "raw": { "language": "json" } }
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             },
             "url": "{{baseUrl}}/games/save"
           },
