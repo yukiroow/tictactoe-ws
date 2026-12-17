@@ -1,6 +1,7 @@
 package com.svi.mapper.item;
 
 import com.svi.dto.item.PlayerItem;
+import com.svi.dto.item.PlayerListItem;
 import com.svi.model.Player;
 
 import javax.enterprise.context.ApplicationScoped;
@@ -13,10 +14,10 @@ public class PlayerItemMapper {
         return new PlayerItem(player.getPlayerId().toString());
     }
 
-    public List<PlayerItem> toPlayerItems(List<Player> players) {
-        List<PlayerItem> items = new ArrayList<>();
+    public List<PlayerListItem> toPlayerItems(List<Player> players) {
+        List<PlayerListItem> items = new ArrayList<>();
         for (Player player : players) {
-            items.add(toPlayerItem(player));
+            items.add(new PlayerListItem(player.getPlayerId().toString(), player.getPlayerName()));
         }
         return items;
     }

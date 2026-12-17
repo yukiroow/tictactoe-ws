@@ -73,7 +73,7 @@
         },
         {
           "name": "Get all players",
-          "description": "GET /v1/players (PlayerController.getPlayers). 200: {\"list\":[{\"playerid\":\"...\"}],\"msg\":\"Records found.\"}",
+          "description": "Lists players with game history. Each entry includes playerid and playername. The name is null if neither the registry nor saved moves provide one.",
           "request": {
             "method": "GET",
             "header": [{ "key": "Accept", "value": "application/json" }],
@@ -88,6 +88,12 @@
                   "pm.test('Status is 200', function () { pm.response.to.have.status(200); });",
                   "pm.test('Message is Records found.', function () { pm.expect(pm.response.json().msg).to.eql('Records found.'); });",
                   "pm.test('data is an array', function () { pm.expect(pm.response.json().list).to.be.an('array'); });",
+                  "pm.test('Every player has an ID and a username field', function () {",
+                  "  pm.response.json().list.forEach(function (player) {",
+                  "    pm.expect(player.playerid).to.match(/^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i);",
+                  "    if (player.playername !== null) pm.expect(player.playername).to.match(/\\S/);",
+                  "  });",
+                  "});",
                   "pm.test('Page is 1', function () { pm.expect(pm.response.json().page).to.eql(1); });",
                   "pm.test('Total covers the returned list', function () { pm.expect(pm.response.json().total).to.be.at.least(pm.response.json().list.length); });",
                   "pm.test('List respects the limit of 10', function () { pm.expect(pm.response.json().list.length).to.be.at.most(10); });"
@@ -115,7 +121,11 @@
                   "pm.test('Page is 2', function () { pm.expect(pm.response.json().page).to.eql(2); });",
                   "pm.test('Total is 8', function () { pm.expect(pm.response.json().total).to.eql(8); });",
                   "pm.test('Three players returned', function () { pm.expect(pm.response.json().list.length).to.eql(3); });",
-                  "pm.test('First player on page 2 is Player-04', function () { pm.expect(pm.response.json().list[0].playerid).to.eql('aaaaaaaa-0000-4000-8000-000000000004'); });"
+                  "pm.test('First player on page 2 is Player-04', function () {",
+                  "  const player = pm.response.json().list[0];",
+                  "  pm.expect(player.playerid).to.eql('aaaaaaaa-0000-4000-8000-000000000004');",
+                  "  pm.expect(player.playername).to.eql('Player-04');",
+                  "});"
                 ]
               }
             }

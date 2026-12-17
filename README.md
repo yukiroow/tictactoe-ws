@@ -33,7 +33,7 @@ Edit the deployed `WEB-INF/web.xml` and restart the Payara domain to apply chang
 
 Send `POST /tictactoe-ws/api/v1/players/{playerName}/resolve` without a request body. URL-encode the name as a single path segment. For example, use `/players/Alex%20Lee/resolve` for `Alex Lee`. The first request creates a UUID. Later requests return the same `{"playerid":"..."}`. Names are case-sensitive and trimmed. Blank names, commas and line breaks are rejected.
 
-Use the returned ID and name when saving moves. Players appear in the player list once they have game history.
+Use the returned ID and name when saving moves. Once players have game history, `GET /tictactoe-ws/api/v1/players` lists their `playerid` and `playername`. For players without a registered name, the API checks saved moves and returns `null` if no name is available.
 
 The application stores usernames in `tempdb/players.txt` beside the records directory (`domain1/tempdb/players.txt` by default). Each UTF-8 line contains `<USER_UUID>,<PLAYER_NAME>`. If the file is missing, startup creates `tempdb` and copies the previous `players.txt` beside the records directory or uses `WEB-INF/tempdb/players.txt` from the WAR. Subsequent deployments preserve the runtime file.
 

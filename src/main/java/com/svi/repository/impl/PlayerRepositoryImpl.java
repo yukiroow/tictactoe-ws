@@ -18,7 +18,9 @@ import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import java.util.stream.Stream;
 
@@ -33,6 +35,25 @@ public class PlayerRepositoryImpl implements PlayerRepository {
 
     @Override
     public synchronized Player findOrCreatePlayer(String playerName) {
+        for (Map.Entry<UUID, String> entry : readPlayerNames().entrySet()) {
+            if (entry.getValue().equals(playerName)) {
+                return new Player(entry.getKey(), playerName);
+            }
+        }
+
+        Path filePath = appConfig.getPlayersPath();
+        UUID playerId = UUID.randomUUID();
+        try (BufferedWriter writer = Files.newBufferedWriter(filePath, StandardOpenOption.APPEND)) {
+            writer.write(playerId + "," + playerName);
+            writer.newLine();
+        } catch (IOException e) {
+            throw new RecordWriteException(String.format(ErrorMessage.PLAYER_RECORD_WRITE_FAILED, filePath), e);
+        }
+        return new Player(playerId, playerName);
+    }
+
+    private synchronized Map<UUID, String> readPlayerNames() {
+        Map<UUID, String> names = new LinkedHashMap<>();
         Path filePath = appConfig.getPlayersPath();
         try (BufferedReader reader = Files.newBufferedReader(filePath)) {
             String line;
@@ -44,10 +65,7 @@ public class PlayerRepositoryImpl implements PlayerRepository {
                 if (fields.length != 2 || fields[1].trim().isEmpty()) {
                     throw new IllegalArgumentException(ErrorMessage.INVALID_PLAYER_RECORD);
                 }
-                UUID playerId = UUID.fromString(fields[0]);
-                if (fields[1].equals(playerName)) {
-                    return new Player(playerId, playerName);
-                }
+                names.put(UUID.fromString(fields[0]), fields[1]);
             }
         } catch (IllegalArgumentException e) {
             throw new RecordReadException(ErrorMessage.INVALID_PLAYER_RECORD, e);
@@ -55,25 +73,20 @@ public class PlayerRepositoryImpl implements PlayerRepository {
             throw new RecordReadException(String.format(ErrorMessage.PLAYER_RECORD_READ_FAILED, filePath), e);
         }
 
-        UUID playerId = UUID.randomUUID();
-        try (BufferedWriter writer = Files.newBufferedWriter(filePath, StandardOpenOption.APPEND)) {
-            writer.write(playerId + "," + playerName);
-            writer.newLine();
-        } catch (IOException e) {
-            throw new RecordWriteException(String.format(ErrorMessage.PLAYER_RECORD_WRITE_FAILED, filePath), e);
-        }
-        return new Player(playerId, playerName);
+        return names;
     }
 
     @Override
     public List<Player> getPlayers() {
         List<Player> players = new ArrayList<>();
+        Map<UUID, String> names = Files.notExists(appConfig.getPlayersPath())
+                ? Collections.emptyMap() : readPlayerNames();
 
         appConfig.ensureRecordsDirectoryForRead();
 
         try (Stream<Path> files = Files.list(appConfig.getRecordsPath())) {
             files.forEach(file -> {
-                Player player = toPlayer(file);
+                Player player = toPlayer(file, names);
                 if (player != null) {
                     players.add(player);
                 }
@@ -142,7 +155,7 @@ public class PlayerRepositoryImpl implements PlayerRepository {
         }
     }
 
-    private Player toPlayer(Path file) {
+    private Player toPlayer(Path file, Map<UUID, String> names) {
         String fileName = file.getFileName().toString();
         if (!fileName.endsWith(AppConfig.FILE_EXTENSION)) {
             return null;
@@ -155,7 +168,7 @@ public class PlayerRepositoryImpl implements PlayerRepository {
             return null;
         }
 
-        boolean hasGame = false;
+        List<UUID> gameIds = new ArrayList<>();
         try (BufferedReader reader = Files.newBufferedReader(file)) {
             String line;
             while ((line = reader.readLine()) != null) {
@@ -167,15 +180,40 @@ public class PlayerRepositoryImpl implements PlayerRepository {
                     return null;
                 }
                 try {
-                    UUID.fromString(value);
+                    gameIds.add(UUID.fromString(value));
                 } catch (IllegalArgumentException e) {
                     return null;
                 }
-                hasGame = true;
             }
         } catch (IOException e) {
             throw new RecordReadException(String.format(ErrorMessage.PLAYER_RECORD_READ_FAILED, file), e);
         }
-        return hasGame ? new Player(playerId) : null;
+        if (gameIds.isEmpty()) {
+            return null;
+        }
+        String name = names.get(playerId);
+        return new Player(playerId, name != null ? name : findNameInHistory(playerId, gameIds));
+    }
+
+    private String findNameInHistory(UUID playerId, List<UUID> gameIds) {
+        for (int i = gameIds.size() - 1; i >= 0; i--) {
+            Path game = appConfig.getRecordsPath().resolve(gameIds.get(i) + AppConfig.FILE_EXTENSION);
+            if (Files.notExists(game)) {
+                continue;
+            }
+            try (BufferedReader reader = Files.newBufferedReader(game)) {
+                String line;
+                while ((line = reader.readLine()) != null) {
+                    String[] fields = line.split(",", -1);
+                    if (fields.length == 6 && playerId.toString().equalsIgnoreCase(fields[1].trim())
+                            && !fields[2].trim().isEmpty()) {
+                        return fields[2].trim();
+                    }
+                }
+            } catch (IOException e) {
+                throw new RecordReadException(String.format(ErrorMessage.GAME_RECORD_READ_FAILED, game), e);
+            }
+        }
+        return null;
     }
 }

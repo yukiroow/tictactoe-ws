@@ -3,6 +3,7 @@ package com.svi.service.impl;
 import com.svi.constant.SuccessMessage;
 import com.svi.dto.item.PlayerGameItem;
 import com.svi.dto.item.PlayerItem;
+import com.svi.dto.item.PlayerListItem;
 import com.svi.dto.response.AllPlayersResponse;
 import com.svi.dto.response.PlayerGamesResponse;
 import com.svi.exceptions.InvalidUuidException;
@@ -39,7 +40,7 @@ public class PlayerServiceImpl implements PlayerService {
 
     @Override
     public AllPlayersResponse getPlayers(int page, int limit) {
-        List<PlayerItem> players = playerItemMapper.toPlayerItems(playerRepository.getPlayers());
+        List<PlayerListItem> players = playerItemMapper.toPlayerItems(playerRepository.getPlayers());
         return new AllPlayersResponse(
                 Pagination.page(players, page, limit),
                 SuccessMessage.RECORDS_FOUND,
