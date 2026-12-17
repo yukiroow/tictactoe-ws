@@ -32,6 +32,13 @@ public class GameController {
     }
 
     @GET
+    @Produces(MediaType.APPLICATION_JSON)
+    public Response getGames(@QueryParam("page") @DefaultValue("1") @Min(1) int page,
+                             @QueryParam("limit") @DefaultValue("10") @Min(1) int limit) {
+        return Response.ok(gameService.getGames(page, limit)).build();
+    }
+
+    @GET
     @Path("{gameid}")
     @Produces(MediaType.APPLICATION_JSON)
     public Response getGame(@PathParam("gameid") String gameid,

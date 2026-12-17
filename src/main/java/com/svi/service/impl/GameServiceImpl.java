@@ -6,6 +6,7 @@ import com.svi.dto.item.MoveItem;
 import com.svi.dto.item.PlayerGameItem;
 import com.svi.dto.request.SaveMoveRequest;
 import com.svi.dto.response.GameResponse;
+import com.svi.dto.response.PlayerGamesResponse;
 import com.svi.dto.response.SaveMoveResponse;
 import com.svi.exceptions.InvalidPositionException;
 import com.svi.exceptions.RecordNotFoundException;
@@ -65,6 +66,16 @@ public class GameServiceImpl implements GameService {
 
     private UUID parsePlayerId(String value) {
         return UuidUtil.parse(value).orElseThrow(() -> new IllegalArgumentException(ErrorMessage.RECORD_COULD_NOT_BE_SAVED));
+    }
+
+    @Override
+    public PlayerGamesResponse getGames(int page, int limit) {
+        List<UUID> gameIds = gameRepository.getGameIds();
+        return new PlayerGamesResponse(
+                playerGameItemMapper.toPlayerGameItems(Pagination.page(gameIds, page, limit)),
+                SuccessMessage.RECORDS_FOUND,
+                page,
+                gameIds.size());
     }
 
     @Override

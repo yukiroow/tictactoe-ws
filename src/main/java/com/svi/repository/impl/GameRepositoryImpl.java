@@ -19,6 +19,7 @@ import javax.inject.Inject;
 import java.io.BufferedReader;
 import java.io.BufferedWriter;
 import java.io.IOException;
+import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
@@ -26,7 +27,10 @@ import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Set;
+import java.util.TreeSet;
 import java.util.UUID;
 
 @ApplicationScoped
@@ -85,6 +89,41 @@ public class GameRepositoryImpl implements GameRepository {
 
     private UUID parseLobbyId(String value) {
         return UuidUtil.parse(value).orElseThrow(() -> new RecordReadException(ErrorMessage.INVALID_LOBBY_RECORD));
+    }
+
+    @Override
+    public List<UUID> getGameIds() {
+        appConfig.ensureRecordsDirectoryForRead();
+        Path directory = appConfig.getRecordsPath();
+        Set<UUID> ids = new TreeSet<>(Comparator.comparing(UUID::toString));
+        try (DirectoryStream<Path> files = Files.newDirectoryStream(directory, "*" + AppConfig.FILE_EXTENSION)) {
+            for (Path file : files) {
+                String name = file.getFileName().toString();
+                String id = name.substring(0, name.length() - AppConfig.FILE_EXTENSION.length());
+                UuidUtil.parse(id).filter(gameId -> hasSavedMove(file, gameId)).ifPresent(ids::add);
+            }
+        } catch (IOException e) {
+            throw new RecordReadException(String.format(ErrorMessage.RECORDS_DIRECTORY_READ_FAILED, directory), e);
+        }
+        return new ArrayList<>(ids);
+    }
+
+    private boolean hasSavedMove(Path file, UUID gameId) {
+        if (!Files.isRegularFile(file)) {
+            return false;
+        }
+        try (BufferedReader reader = Files.newBufferedReader(file)) {
+            String firstMove = reader.readLine();
+            if (firstMove == null || !firstMove.contains(",")) {
+                return false;
+            }
+            parseRawMove(gameId, firstMove);
+            return true;
+        } catch (RecordReadException e) {
+            return false;
+        } catch (IOException e) {
+            throw new RecordReadException(String.format(ErrorMessage.GAME_RECORD_READ_FAILED, file), e);
+        }
     }
 
     @Override

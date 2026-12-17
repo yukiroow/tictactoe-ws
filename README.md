@@ -45,6 +45,10 @@ The joiner sends `POST /tictactoe-ws/api/v1/games/DEMO42/resolve` with the JSON 
 
 Each create request appends one row to `tempdb/lobbies.txt` in the format `<lobbyCode>,<gameUUID>,<timestampCreated>,<creatorUUID>`. The server records creation time in UTC. Reusing a code resolves to the newest game, with the last appended row winning a timestamp tie. The code is available immediately. Both players use the returned UUID in `/games/save`. Game history becomes available after the first move. Each symbol belongs to a single player UUID for the game. Switching symbols or taking another player?s symbol returns HTTP 400. Older three-field lobby records lack a creator ID, so only move validation can enforce distinct players for those games.
 
+## Global game history
+
+Use `GET /tictactoe-ws/api/v1/games?page=1&limit=10` to list unique game IDs across all players. Each game appears after its first saved move. The response includes `list`, `msg`, `page` and `total`.
+
 ## Postman collection
 
 Import `postman/tictactoe-ws.postman_collection.json` and set `baseUrl` to your test deployment. Run the full collection in order (Health, Players, Games, History, Error simulations). The requests share IDs within the run and work with an empty database. Each run resolves two test players, creates two lobbies under one code and saves two moves in the newest game. The server retains these records.
