@@ -12,7 +12,6 @@ import javax.ws.rs.Produces;
 import javax.ws.rs.QueryParam;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
-import java.util.UUID;
 
 @Path("/v1/players")
 public class PlayerController {
@@ -33,9 +32,9 @@ public class PlayerController {
     @GET
     @Path("/{playerid}/games")
     @Produces(MediaType.APPLICATION_JSON)
-    public Response getPlayerGames(@PathParam("playerid") UUID playerid,
+    public Response getPlayerGames(@PathParam("playerid") String playerid,
                                    @QueryParam("page") @DefaultValue("1") @Min(1) int page,
                                    @QueryParam("limit") @DefaultValue("10") @Min(1) int limit) {
-        return Response.ok(playerService.getPlayerGames(playerid, page, limit)).build();
+        return Response.ok(playerService.getPlayerGames(UuidPath.parse(playerid), page, limit)).build();
     }
 }

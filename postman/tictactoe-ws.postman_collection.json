@@ -248,6 +248,48 @@
           ]
         },
         {
+          "name": "404 - Short UUID in games/1-1-1-1-1",
+          "description": "GET /games/1-1-1-1-1. A malformed UUID cannot address a resource; JAX-RS returns 404 with the generic error body. Expected: 404 {\"msg\":\"The server ran into an unexpected exception.\"} via UnexpectedExceptionMapper.",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": "{{baseUrl}}/games/1-1-1-1-1"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 404', function () { pm.response.to.have.status(404); });",
+                  "pm.test('Message is unexpected exception', function () { pm.expect(pm.response.json().msg).to.eql('The server ran into an unexpected exception.'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "404 - Short UUID in players/1-1-1-1-1/games",
+          "description": "GET /players/1-1-1-1-1/games. A malformed UUID cannot address a resource; JAX-RS returns 404 with the generic error body. Expected: 404 {\"msg\":\"The server ran into an unexpected exception.\"} via UnexpectedExceptionMapper.",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": "{{baseUrl}}/players/1-1-1-1-1/games"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 404', function () { pm.response.to.have.status(404); });",
+                  "pm.test('Message is unexpected exception', function () { pm.expect(pm.response.json().msg).to.eql('The server ran into an unexpected exception.'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
           "name": "400 - Player name contains comma",
           "description": "POST a move with playername 'Doe, Jane'. A comma would corrupt the six-field comma-delimited record. Expected: 400 {\"msg\":\"Record could not be saved.\"} via ConstraintViolationExceptionMapper (@Pattern).",
           "request": {
