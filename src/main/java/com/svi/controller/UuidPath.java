@@ -10,7 +10,6 @@ final class UuidPath {
     static UUID parse(String value) {
         try {
             UUID id = UUID.fromString(value);
-            // UUID.fromString also accepts shortened groups such as 1-1-1-1-1.
             if (id.toString().equalsIgnoreCase(value)) {
                 return id;
             }

@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "Tic Tac Toe WS",
-    "description": "Endpoints deployed on Payara5 under /tictactoe-ws/api/v1 (context root + @ApplicationPath + controller routes). Only baseUrl is a collection variable; game and player IDs are fixed to the sample records stored in domain1/records. The Error simulations folder exercises 400 and 404 responses.",
+    "description": "Endpoints deployed on Payara5 under /tictactoe-ws/api/v1 (context root + @ApplicationPath + controller routes). Only baseUrl is a collection variable; reads use sample records in domain1/records. Run Save move and Occupied position together to share a generated game ID. The Error simulations folder exercises 400 and 404 responses.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -202,7 +202,40 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"gameid\": \"00000000-0000-4000-8000-000000000053\",\n  \"playerid\": \"aaaaaaaa-0000-4000-8000-000000000001\",\n  \"playername\": \"Player-01\",\n  \"symbol\": \"X\",\n  \"location\": 4,\n  \"datesave\": \"2026-12-16 12:00:00\"\n}",
+              "raw": "{\n  \"gameid\": \"{{saveGameId}}\",\n  \"playerid\": \"aaaaaaaa-0000-4000-8000-000000000001\",\n  \"playername\": \"Player-01\",\n  \"symbol\": \"X\",\n  \"location\": 4,\n  \"datesave\": \"2026-12-16 12:00:00\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/games/save"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": { "type": "text/javascript", "exec": ["pm.variables.set('saveGameId', pm.variables.replaceIn('{{$guid}}'));"] }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Message is Record saved.', function () { pm.expect(pm.response.json().msg).to.eql('Record saved.'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "400 - Occupied position",
+          "description": "Repeat the preceding Save move request in the same collection run.",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"gameid\": \"{{saveGameId}}\",\n  \"playerid\": \"aaaaaaaa-0000-4000-8000-000000000001\",\n  \"playername\": \"Player-01\",\n  \"symbol\": \"X\",\n  \"location\": 4,\n  \"datesave\": \"2026-12-16 12:00:00\"\n}",
               "options": { "raw": { "language": "json" } }
             },
             "url": "{{baseUrl}}/games/save"
@@ -213,8 +246,8 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });",
-                  "pm.test('Message is Record saved.', function () { pm.expect(pm.response.json().msg).to.eql('Record saved.'); });"
+                  "pm.test('Status is 400', function () { pm.response.to.have.status(400); });",
+                  "pm.test('Message is Record could not be saved.', function () { pm.expect(pm.response.json().msg).to.eql('Record could not be saved.'); });"
                 ]
               }
             }
