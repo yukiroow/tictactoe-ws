@@ -23,6 +23,11 @@ public final class ErrorMessage {
     public static final String RECORD_NOT_FOUND = "Record not found.";
     public static final String UNEXPECTED_EXCEPTION = "The server ran into an unexpected exception.";
     public static final String CORS_ORIGIN_NOT_ALLOWED = "Origin is not allowed.";
+    public static final String INVALID_PLAYER_ID = "Invalid player UUID.";
+    public static final String CREATOR_CANNOT_JOIN = "A creator cannot join their own lobby.";
+    public static final String GAME_PLAYER_ID_CONFLICT = "Game and player UUIDs must differ.";
+    public static final String SYMBOL_CHANGE = "A player cannot switch symbols.";
+    public static final String SYMBOL_TAKEN = "Another player already owns this symbol.";
     public static final String POSITION_ALREADY_TAKEN = "This position is already taken.";
 
     private ErrorMessage() {
