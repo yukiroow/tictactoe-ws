@@ -31,7 +31,7 @@ Edit the deployed `WEB-INF/web.xml` and restart the Payara domain to apply chang
 
 ## Player usernames
 
-Send `POST /tictactoe-ws/api/v1/players/{playerName}/resolve` without a request body. URL-encode the name as a single path segment. For example, use `/players/Alex%20Lee/resolve` for `Alex Lee`. The first request creates a UUID. Later requests return the same `{"playerid":"..."}`. Names are case-sensitive and trimmed. Blank names, commas and line breaks are rejected.
+Send `POST /tictactoe-ws/api/v1/players/{playerName}/resolve` without a request body. URL-encode the name as a single path segment. For example, use `/players/Alex%20Lee/resolve` for `harrydom`. The first request creates a UUID. Later requests return the same `{"playerid":"..."}`. Names are case-sensitive and trimmed. Blank names, commas and line breaks are rejected.
 
 Use the returned ID and name when saving moves. Once players have game history, `GET /tictactoe-ws/api/v1/players` lists their `playerid` and `playername`. For players without a registered name, the API checks saved moves and returns `null` if no name is available.
 
@@ -47,7 +47,7 @@ Each create request appends one row to `tempdb/lobbies.txt` in the format `<lobb
 
 ## Postman collection
 
-`postman/tictactoe-ws.postman_collection.json` contains requests in four folders (Health, Players, Games, Error simulations). Update the `baseUrl` collection variable if the host, port or context root differs.
+Import `postman/tictactoe-ws.postman_collection.json` and set `baseUrl` to your test deployment. Run the full collection in order (Health, Players, Games, History, Error simulations). The requests share IDs within the run and work with an empty database. Each run resolves two test players, creates two lobbies under one code and saves two moves in the newest game. The server retains these records.
 
 ## Original Project Specifications
 
