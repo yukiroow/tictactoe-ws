@@ -3,11 +3,13 @@ package com.svi.service.impl;
 import com.svi.constant.ErrorMessage;
 import com.svi.constant.SuccessMessage;
 import com.svi.dto.item.MoveItem;
+import com.svi.dto.request.SaveMoveRequest;
 import com.svi.dto.response.GameResponse;
 import com.svi.dto.response.SaveMoveResponse;
 import com.svi.exceptions.InvalidPositionException;
 import com.svi.exceptions.RecordNotFoundException;
 import com.svi.mapper.item.MoveItemMapper;
+import com.svi.mapper.request.SaveMoveRequestMapper;
 import com.svi.model.Game;
 import com.svi.model.Move;
 import com.svi.model.Player;
@@ -26,13 +28,15 @@ public class GameServiceImpl implements GameService {
     private final GameRepository gameRepository;
     private final PlayerRepository playerRepository;
     private final MoveItemMapper moveItemMapper;
+    private final SaveMoveRequestMapper saveMoveRequestMapper;
 
     @Inject
     public GameServiceImpl(GameRepository gameRepository, PlayerRepository playerRepository,
-                           MoveItemMapper moveItemMapper) {
+                           MoveItemMapper moveItemMapper, SaveMoveRequestMapper saveMoveRequestMapper) {
         this.gameRepository = gameRepository;
         this.playerRepository = playerRepository;
         this.moveItemMapper = moveItemMapper;
+        this.saveMoveRequestMapper = saveMoveRequestMapper;
     }
 
     @Override
@@ -43,7 +47,11 @@ public class GameServiceImpl implements GameService {
     }
 
     @Override
-    public synchronized SaveMoveResponse saveMove(UUID gameId, Player player, Move move) {
+    public synchronized SaveMoveResponse saveMove(SaveMoveRequest request) {
+        UUID gameId = saveMoveRequestMapper.toGameId(request);
+        Player player = saveMoveRequestMapper.toPlayer(request);
+        Move move = saveMoveRequestMapper.toMove(request, player);
+
         if (!validateMove(gameId, move)) {
             throw new InvalidPositionException(ErrorMessage.POSITION_ALREADY_TAKEN);
         }
