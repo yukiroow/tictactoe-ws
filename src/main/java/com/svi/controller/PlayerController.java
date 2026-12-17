@@ -35,6 +35,6 @@ public class PlayerController {
     public Response getPlayerGames(@PathParam("playerid") String playerid,
                                    @QueryParam("page") @DefaultValue("1") @Min(1) int page,
                                    @QueryParam("limit") @DefaultValue("10") @Min(1) int limit) {
-        return Response.ok(playerService.getPlayerGames(UuidPath.parse(playerid), page, limit)).build();
+        return Response.ok(playerService.getPlayerGames(playerid, page, limit)).build();
     }
 }

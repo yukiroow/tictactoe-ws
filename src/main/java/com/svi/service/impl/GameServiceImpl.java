@@ -8,6 +8,7 @@ import com.svi.dto.response.GameResponse;
 import com.svi.dto.response.SaveMoveResponse;
 import com.svi.exceptions.InvalidPositionException;
 import com.svi.exceptions.RecordNotFoundException;
+import com.svi.exceptions.InvalidUuidException;
 import com.svi.mapper.item.MoveItemMapper;
 import com.svi.mapper.request.SaveMoveRequestMapper;
 import com.svi.model.Game;
@@ -17,6 +18,7 @@ import com.svi.repository.GameRepository;
 import com.svi.repository.PlayerRepository;
 import com.svi.service.GameService;
 import com.svi.util.Pagination;
+import com.svi.util.UuidUtil;
 
 import javax.enterprise.context.ApplicationScoped;
 import javax.inject.Inject;
@@ -40,8 +42,9 @@ public class GameServiceImpl implements GameService {
     }
 
     @Override
-    public GameResponse getGame(UUID gameId, int page, int limit) {
-        Game game = gameRepository.getGame(gameId);
+    public GameResponse getGame(String gameId, int page, int limit) {
+        UUID id = UuidUtil.parse(gameId).orElseThrow(InvalidUuidException::new);
+        Game game = gameRepository.getGame(id);
         List<MoveItem> moves = moveItemMapper.toMoveItems(game);
         return new GameResponse(Pagination.page(moves, page, limit), SuccessMessage.RECORDS_FOUND, page, moves.size());
     }

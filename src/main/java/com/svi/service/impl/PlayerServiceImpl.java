@@ -5,11 +5,13 @@ import com.svi.dto.item.PlayerGameItem;
 import com.svi.dto.item.PlayerItem;
 import com.svi.dto.response.AllPlayersResponse;
 import com.svi.dto.response.PlayerGamesResponse;
+import com.svi.exceptions.InvalidUuidException;
 import com.svi.mapper.item.PlayerGameItemMapper;
 import com.svi.mapper.item.PlayerItemMapper;
 import com.svi.repository.PlayerRepository;
 import com.svi.service.PlayerService;
 import com.svi.util.Pagination;
+import com.svi.util.UuidUtil;
 
 import javax.enterprise.context.ApplicationScoped;
 import javax.inject.Inject;
@@ -41,9 +43,10 @@ public class PlayerServiceImpl implements PlayerService {
     }
 
     @Override
-    public PlayerGamesResponse getPlayerGames(UUID playerId, int page, int limit) {
+    public PlayerGamesResponse getPlayerGames(String playerId, int page, int limit) {
+        UUID id = UuidUtil.parse(playerId).orElseThrow(InvalidUuidException::new);
         List<PlayerGameItem> games = playerGameItemMapper.toPlayerGameItems(
-                playerRepository.getPlayerGames(playerId));
+                playerRepository.getPlayerGames(id));
         return new PlayerGamesResponse(
                 Pagination.page(games, page, limit),
                 SuccessMessage.RECORDS_FOUND,
