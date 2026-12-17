@@ -1,6 +1,8 @@
 package com.svi.repository.impl;
 
 import com.svi.config.AppConfig;
+import com.svi.config.RecordConfig;
+import com.svi.config.StorageInitializer;
 import com.svi.constant.DateTimeFormat;
 import com.svi.constant.ErrorMessage;
 import com.svi.enums.MoveSymbol;
@@ -36,15 +38,17 @@ import java.util.UUID;
 @ApplicationScoped
 public class GameRepositoryImpl implements GameRepository {
     private final AppConfig appConfig;
+    private final StorageInitializer storageInitializer;
 
     @Inject
-    public GameRepositoryImpl(AppConfig appConfig) {
+    public GameRepositoryImpl(AppConfig appConfig, StorageInitializer storageInitializer) {
         this.appConfig = appConfig;
+        this.storageInitializer = storageInitializer;
     }
 
     @Override
     public synchronized UUID createLobby(String lobbyCode, UUID creatorId) {
-        Path file = appConfig.getLobbiesPath();
+        Path file = storageInitializer.ensureLobbiesFile();
         UUID gameId = UUID.randomUUID();
         try (BufferedWriter writer = Files.newBufferedWriter(file, StandardOpenOption.APPEND)) {
             writer.write(String.join(",", lobbyCode, gameId.toString(), Instant.now().toString(), creatorId.toString()));
@@ -57,7 +61,7 @@ public class GameRepositoryImpl implements GameRepository {
 
     @Override
     public synchronized Lobby findLatestLobby(String lobbyCode) {
-        Path file = appConfig.getLobbiesPath();
+        Path file = storageInitializer.ensureLobbiesFile();
         Instant latest = null;
         Lobby lobby = null;
         try (BufferedReader reader = Files.newBufferedReader(file)) {
@@ -93,13 +97,13 @@ public class GameRepositoryImpl implements GameRepository {
 
     @Override
     public List<UUID> getGameIds() {
-        appConfig.ensureRecordsDirectoryForRead();
-        Path directory = appConfig.getRecordsPath();
+        storageInitializer.ensureRecordsDirectoryForRead();
+        Path directory = appConfig.getRecordConfig().getRecordsPath();
         Set<UUID> ids = new TreeSet<>(Comparator.comparing(UUID::toString));
-        try (DirectoryStream<Path> files = Files.newDirectoryStream(directory, "*" + AppConfig.FILE_EXTENSION)) {
+        try (DirectoryStream<Path> files = Files.newDirectoryStream(directory, "*" + RecordConfig.FILE_EXTENSION)) {
             for (Path file : files) {
                 String name = file.getFileName().toString();
-                String id = name.substring(0, name.length() - AppConfig.FILE_EXTENSION.length());
+                String id = name.substring(0, name.length() - RecordConfig.FILE_EXTENSION.length());
                 UuidUtil.parse(id).filter(gameId -> hasSavedMove(file, gameId)).ifPresent(ids::add);
             }
         } catch (IOException e) {
@@ -128,10 +132,9 @@ public class GameRepositoryImpl implements GameRepository {
 
     @Override
     public Game getGame(UUID gameId) {
-        Path filePath = appConfig.getRecordsPath()
-                .resolve(gameId.toString() + AppConfig.FILE_EXTENSION);
+        Path filePath = appConfig.getRecordConfig().getRecordPath(gameId);
 
-        appConfig.ensureRecordsDirectoryForRead();
+        storageInitializer.ensureRecordsDirectoryForRead();
 
         if (!Files.exists(filePath)) {
             throw new RecordNotFoundException(String.format(ErrorMessage.GAME_RECORD_NOT_FOUND, filePath));
@@ -153,8 +156,7 @@ public class GameRepositoryImpl implements GameRepository {
 
     @Override
     public boolean saveGameMove(UUID gameId, Player player, Move gameMove) {
-        Path filePath = appConfig.getRecordsPath()
-                .resolve(gameId.toString() + AppConfig.FILE_EXTENSION);
+        Path filePath = appConfig.getRecordConfig().getRecordPath(gameId);
         String record = String.join(",",
                 gameId.toString(),
                 player.getPlayerId().toString(),
@@ -164,7 +166,7 @@ public class GameRepositoryImpl implements GameRepository {
                 gameMove.getDateSave().format(DateTimeFormat.RECORD_FORMATTER)
         );
 
-        appConfig.ensureRecordsDirectoryForWrite();
+        storageInitializer.ensureRecordsDirectoryForWrite();
         try {
             if (Files.notExists(filePath)) {
                 Files.createFile(filePath);

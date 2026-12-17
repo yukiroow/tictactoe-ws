@@ -10,8 +10,12 @@ public class AppContextListener implements ServletContextListener {
     @Inject
     private AppConfig appConfig;
 
+    @Inject
+    private StorageInitializer storageInitializer;
+
     @Override
     public void contextInitialized(ServletContextEvent event) {
         appConfig.init(event.getServletContext());
+        storageInitializer.init(appConfig.getRecordConfig(), event.getServletContext());
     }
 }
