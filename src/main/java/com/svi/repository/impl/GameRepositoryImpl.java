@@ -8,6 +8,7 @@ import com.svi.exceptions.RecordNotFoundException;
 import com.svi.exceptions.RecordReadException;
 import com.svi.exceptions.RecordWriteException;
 import com.svi.model.Game;
+import com.svi.model.Lobby;
 import com.svi.model.Move;
 import com.svi.model.Player;
 import com.svi.repository.GameRepository;
@@ -38,11 +39,11 @@ public class GameRepositoryImpl implements GameRepository {
     }
 
     @Override
-    public synchronized UUID createLobby(String lobbyCode) {
+    public synchronized UUID createLobby(String lobbyCode, UUID creatorId) {
         Path file = appConfig.getLobbiesPath();
         UUID gameId = UUID.randomUUID();
         try (BufferedWriter writer = Files.newBufferedWriter(file, StandardOpenOption.APPEND)) {
-            writer.write(String.join(",", lobbyCode, gameId.toString(), Instant.now().toString()));
+            writer.write(String.join(",", lobbyCode, gameId.toString(), Instant.now().toString(), creatorId.toString()));
             writer.newLine();
         } catch (IOException e) {
             throw new RecordWriteException(String.format(ErrorMessage.LOBBY_WRITE_FAILED, file), e);
@@ -51,10 +52,10 @@ public class GameRepositoryImpl implements GameRepository {
     }
 
     @Override
-    public synchronized UUID findLatestGameId(String lobbyCode) {
+    public synchronized Lobby findLatestLobby(String lobbyCode) {
         Path file = appConfig.getLobbiesPath();
         Instant latest = null;
-        UUID gameId = null;
+        Lobby lobby = null;
         try (BufferedReader reader = Files.newBufferedReader(file)) {
             String line;
             while ((line = reader.readLine()) != null) {
@@ -62,13 +63,12 @@ public class GameRepositoryImpl implements GameRepository {
                 if (!fields[0].equals(lobbyCode)) {
                     continue;
                 }
-                if (fields.length != 3) {
+                if (fields.length != 3 && fields.length != 4) {
                     throw new RecordReadException(ErrorMessage.INVALID_LOBBY_RECORD);
                 }
                 Instant created = Instant.parse(fields[2]);
                 if (latest == null || !created.isBefore(latest)) {
-                    gameId = UuidUtil.parse(fields[1])
-                            .orElseThrow(() -> new RecordReadException(ErrorMessage.INVALID_LOBBY_RECORD));
+                    lobby = new Lobby(parseLobbyId(fields[1]), fields.length == 4 ? parseLobbyId(fields[3]) : null);
                     latest = created;
                 }
             }
@@ -77,10 +77,14 @@ public class GameRepositoryImpl implements GameRepository {
         } catch (IOException e) {
             throw new RecordReadException(String.format(ErrorMessage.LOBBY_READ_FAILED, file), e);
         }
-        if (gameId == null) {
+        if (lobby == null) {
             throw new RecordNotFoundException(String.format(ErrorMessage.LOBBY_NOT_FOUND, lobbyCode));
         }
-        return gameId;
+        return lobby;
+    }
+
+    private UUID parseLobbyId(String value) {
+        return UuidUtil.parse(value).orElseThrow(() -> new RecordReadException(ErrorMessage.INVALID_LOBBY_RECORD));
     }
 
     @Override

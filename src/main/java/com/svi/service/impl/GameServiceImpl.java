@@ -14,6 +14,7 @@ import com.svi.mapper.item.MoveItemMapper;
 import com.svi.mapper.item.PlayerGameItemMapper;
 import com.svi.mapper.request.SaveMoveRequestMapper;
 import com.svi.model.Game;
+import com.svi.model.Lobby;
 import com.svi.model.Move;
 import com.svi.model.Player;
 import com.svi.repository.GameRepository;
@@ -47,13 +48,23 @@ public class GameServiceImpl implements GameService {
     }
 
     @Override
-    public PlayerGameItem createLobby(String lobbyCode) {
-        return playerGameItemMapper.toPlayerGameItem(gameRepository.createLobby(lobbyCode.trim()));
+    public PlayerGameItem createLobby(String lobbyCode, String creatorId) {
+        UUID playerId = parsePlayerId(creatorId);
+        return playerGameItemMapper.toPlayerGameItem(gameRepository.createLobby(lobbyCode.trim(), playerId));
     }
 
     @Override
-    public PlayerGameItem resolveLobby(String lobbyCode) {
-        return playerGameItemMapper.toPlayerGameItem(gameRepository.findLatestGameId(lobbyCode.trim()));
+    public PlayerGameItem resolveLobby(String lobbyCode, String joinerId) {
+        UUID playerId = parsePlayerId(joinerId);
+        Lobby lobby = gameRepository.findLatestLobby(lobbyCode.trim());
+        if (playerId.equals(lobby.getCreatorId())) {
+            throw new IllegalArgumentException(ErrorMessage.RECORD_COULD_NOT_BE_SAVED);
+        }
+        return playerGameItemMapper.toPlayerGameItem(lobby.getGameId());
+    }
+
+    private UUID parsePlayerId(String value) {
+        return UuidUtil.parse(value).orElseThrow(() -> new IllegalArgumentException(ErrorMessage.RECORD_COULD_NOT_BE_SAVED));
     }
 
     @Override
@@ -70,22 +81,33 @@ public class GameServiceImpl implements GameService {
         Player player = saveMoveRequestMapper.toPlayer(request);
         Move move = saveMoveRequestMapper.toMove(request, player);
 
-        if (!validateMove(gameId, move)) {
-            throw new InvalidPositionException(ErrorMessage.POSITION_ALREADY_TAKEN);
-        }
+        validateMove(gameId, move);
 
         boolean gameSaved = gameRepository.saveGameMove(gameId, player, move);
         boolean playerSaved = playerRepository.savePlayerGame(player.getPlayerId(), gameId);
         return new SaveMoveResponse(gameSaved && playerSaved ? SuccessMessage.RECORD_SAVED : ErrorMessage.RECORD_COULD_NOT_BE_SAVED);
     }
 
-    private boolean validateMove(UUID gameId, Move move) {
+    private void validateMove(UUID gameId, Move move) {
+        UUID playerId = move.getPlayer().getPlayerId();
+        if (gameId.equals(playerId)) {
+            throw new IllegalArgumentException(ErrorMessage.RECORD_COULD_NOT_BE_SAVED);
+        }
+        Game game;
         try {
-            Game game = gameRepository.getGame(gameId);
-            return game.getMoves().stream()
-                    .noneMatch(current -> current.getMoveLocation() == move.getMoveLocation());
+            game = gameRepository.getGame(gameId);
         } catch (RecordNotFoundException e) {
-            return true;
+            return;
+        }
+        for (Move current : game.getMoves()) {
+            if (current.getMoveLocation() == move.getMoveLocation()) {
+                throw new InvalidPositionException(ErrorMessage.POSITION_ALREADY_TAKEN);
+            }
+            boolean samePlayer = current.getPlayer().getPlayerId().equals(playerId);
+            boolean sameSymbol = current.getSymbol() == move.getSymbol();
+            if (samePlayer != sameSymbol) {
+                throw new IllegalArgumentException(ErrorMessage.RECORD_COULD_NOT_BE_SAVED);
+            }
         }
     }
 }

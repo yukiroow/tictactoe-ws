@@ -1,6 +1,7 @@
 package com.svi.controller;
 
 import com.svi.dto.request.CreateLobbyRequest;
+import com.svi.dto.request.ResolveLobbyRequest;
 import com.svi.dto.request.SaveMoveRequest;
 import com.svi.service.GameService;
 
@@ -44,15 +45,17 @@ public class GameController {
     @Consumes(MediaType.APPLICATION_JSON)
     @Produces(MediaType.APPLICATION_JSON)
     public Response createLobby(@NotNull @Valid CreateLobbyRequest request) {
-        return Response.ok(gameService.createLobby(request.getLobbyCode())).build();
+        return Response.ok(gameService.createLobby(request.getLobbyCode(), request.getPlayerId())).build();
     }
 
     @POST
     @Path("/{lobbyCode}/resolve")
+    @Consumes(MediaType.APPLICATION_JSON)
     @Produces(MediaType.APPLICATION_JSON)
     public Response resolveLobby(@PathParam("lobbyCode") @NotBlank
-                                 @Pattern(regexp = CreateLobbyRequest.CODE_PATTERN) String lobbyCode) {
-        return Response.ok(gameService.resolveLobby(lobbyCode)).build();
+                                 @Pattern(regexp = CreateLobbyRequest.CODE_PATTERN) String lobbyCode,
+                                 @NotNull @Valid ResolveLobbyRequest request) {
+        return Response.ok(gameService.resolveLobby(lobbyCode, request.getPlayerId())).build();
     }
 
     @POST

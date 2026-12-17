@@ -39,11 +39,11 @@ The application stores usernames in `tempdb/players.txt` beside the records dire
 
 ## Joining a game
 
-The creator sends `POST /tictactoe-ws/api/v1/games/create` with the JSON body `{"lobbycode":"DEMO42"}`. Each request generates a new game UUID and returns HTTP 200 with `{"gameid":"..."}`. Codes are trimmed and case-sensitive. Blank codes, commas, slashes and line breaks are rejected.
+The creator sends `POST /tictactoe-ws/api/v1/games/create` with the JSON body `{"lobbycode":"DEMO42","playerid":"aaaaaaaa-0000-4000-8000-000000000001"}`. Each request generates a new game UUID and returns HTTP 200 with `{"gameid":"..."}`. Codes are trimmed and case-sensitive. Blank codes, commas, slashes and line breaks are rejected.
 
-The joiner sends `POST /tictactoe-ws/api/v1/games/DEMO42/resolve` with no body. URL-encode the code as a single path segment. A successful lookup returns HTTP 200 with `{"gameid":"00000000-0000-4000-8000-000000000001"}`. Use that UUID for history and subsequent moves. An unknown code returns HTTP 404 with `{"msg":"Record not found."}`.
+The joiner sends `POST /tictactoe-ws/api/v1/games/DEMO42/resolve` with the JSON body `{"playerid":"bbbbbbbb-0000-4000-8000-000000000002"}`. Resolve each player name first. A creator attempting to join their own game receives HTTP 400. URL-encode the code as a single path segment. A successful lookup returns HTTP 200 with `{"gameid":"00000000-0000-4000-8000-000000000001"}`. Use that UUID for history and subsequent moves. An unknown code returns HTTP 404 with `{"msg":"Record not found."}`.
 
-Each create request appends one row to `tempdb/lobbies.txt` in the format `<lobbyCode>,<gameUUID>,<timestampCreated>`. The server records creation time in UTC. Reusing a code resolves to the newest game, with the last appended row winning a timestamp tie. The code is available immediately. Both players use the returned UUID in `/games/save`. Game history becomes available after the first move.
+Each create request appends one row to `tempdb/lobbies.txt` in the format `<lobbyCode>,<gameUUID>,<timestampCreated>,<creatorUUID>`. The server records creation time in UTC. Reusing a code resolves to the newest game, with the last appended row winning a timestamp tie. The code is available immediately. Both players use the returned UUID in `/games/save`. Game history becomes available after the first move. Each symbol belongs to a single player UUID for the game. Switching symbols or taking another player?s symbol returns HTTP 400. Older three-field lobby records lack a creator ID, so only move validation can enforce distinct players for those games.
 
 ## Postman collection
 

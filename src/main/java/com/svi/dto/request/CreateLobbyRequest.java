@@ -4,7 +4,7 @@ import javax.json.bind.annotation.JsonbProperty;
 import javax.validation.constraints.NotBlank;
 import javax.validation.constraints.Pattern;
 
-public class CreateLobbyRequest {
+public class CreateLobbyRequest extends ResolveLobbyRequest {
     public static final String CODE_PATTERN = "[^,\\r\\n/]+";
 
     @NotBlank

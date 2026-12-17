@@ -162,7 +162,7 @@
             "url": "{{baseUrl}}/games/create",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"lobbycode\": \"{{lobbyCode}}\"\n}",
+              "raw": "{\n  \"lobbycode\": \"{{lobbyCode}}\",\n  \"playerid\": \"{{creatorId}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -212,7 +212,7 @@
             "url": "{{baseUrl}}/games/create",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"lobbycode\": \"{{lobbyCode}}\"\n}",
+              "raw": "{\n  \"lobbycode\": \"{{lobbyCode}}\",\n  \"playerid\": \"{{creatorId}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -237,17 +237,69 @@
           ]
         },
         {
-          "name": "Resolve lobby by code",
-          "description": "Resolve the newest game UUID without a request body.",
+          "name": "400 - Creator cannot join own game",
+          "description": "Resolve with the creator UUID to verify the duplicate player check.",
           "request": {
             "method": "POST",
             "header": [
               {
                 "key": "Accept",
                 "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
               }
             ],
-            "url": "{{baseUrl}}/games/{{lobbyCode}}/resolve"
+            "url": "{{baseUrl}}/games/{{lobbyCode}}/resolve",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"playerid\":\"{{creatorId}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400', function () { pm.response.to.have.status(400); });",
+                  "pm.test('Validation message', function () { pm.expect(pm.response.json().msg).to.eql('Record could not be saved.'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Resolve lobby by code",
+          "description": "Resolve the latest game using the joining player UUID.",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/games/{{lobbyCode}}/resolve",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"playerid\":\"{{joinerId}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
           },
           "event": [
             {
@@ -296,6 +348,45 @@
                 "exec": [
                   "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
                   "pm.test('Move saved', function () { pm.expect(pm.response.json().msg).to.eql('Record saved.'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "400 - Creator cannot play both symbols",
+          "description": "Try to use the creator UUID for O on a free cell.",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/games/save",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"gameid\": \"{{gameId}}\",\n  \"playerid\": \"{{creatorId}}\",\n  \"playername\": \"Postman Alex\",\n  \"symbol\": \"O\",\n  \"location\": 2,\n  \"datesave\": \"2026-12-16 12:00:00\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400', function () { pm.response.to.have.status(400); });",
+                  "pm.test('Validation message', function () { pm.expect(pm.response.json().msg).to.eql('Record could not be saved.'); });"
                 ]
               }
             }
@@ -710,7 +801,7 @@
             "url": "{{baseUrl}}/games/create",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"lobbycode\": \"bad,code\"\n}",
+              "raw": "{\n  \"lobbycode\": \"bad,code\",\n  \"playerid\": \"{{creatorId}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -749,7 +840,7 @@
             "url": "{{baseUrl}}/games/create",
             "body": {
               "mode": "raw",
-              "raw": "{}",
+              "raw": "{\n  \"playerid\": \"{{creatorId}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -778,9 +869,22 @@
               {
                 "key": "Accept",
                 "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
               }
             ],
-            "url": "{{baseUrl}}/games/{{$guid}}/resolve"
+            "url": "{{baseUrl}}/games/{{$guid}}/resolve",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"playerid\":\"{{joinerId}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
           },
           "event": [
             {
@@ -793,7 +897,8 @@
                 ]
               }
             }
-          ]
+          ],
+          "description": "Resolve the latest game using the joining player UUID."
         },
         {
           "name": "400 - Player name contains a comma",
