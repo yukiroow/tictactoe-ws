@@ -1,5 +1,6 @@
 package com.svi.controller;
 
+import com.svi.constant.ValidationPattern;
 import com.svi.dto.request.CreateLobbyRequest;
 import com.svi.dto.request.ResolveLobbyRequest;
 import com.svi.dto.request.SaveMoveRequest;
@@ -39,7 +40,7 @@ public class GameController {
     }
 
     @GET
-    @Path("{gameid}")
+    @Path("/{gameid}")
     @Produces(MediaType.APPLICATION_JSON)
     public Response getGame(@PathParam("gameid") String gameid,
                             @QueryParam("page") @DefaultValue("1") @Min(1) int page,
@@ -60,7 +61,7 @@ public class GameController {
     @Consumes(MediaType.APPLICATION_JSON)
     @Produces(MediaType.APPLICATION_JSON)
     public Response resolveLobby(@PathParam("lobbyCode") @NotBlank
-                                 @Pattern(regexp = CreateLobbyRequest.CODE_PATTERN) String lobbyCode,
+                                 @Pattern(regexp = ValidationPattern.LOBBY_CODE) String lobbyCode,
                                  @NotNull @Valid ResolveLobbyRequest request) {
         return Response.ok(gameService.resolveLobby(lobbyCode, request.getPlayerId())).build();
     }

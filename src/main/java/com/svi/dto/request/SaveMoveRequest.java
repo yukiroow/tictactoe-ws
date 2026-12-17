@@ -1,6 +1,7 @@
 package com.svi.dto.request;
 
 import com.svi.constant.DateTimeFormat;
+import com.svi.constant.ValidationPattern;
 
 import javax.json.bind.annotation.JsonbProperty;
 import javax.json.bind.annotation.JsonbTransient;
@@ -14,23 +15,20 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeParseException;
 
 public class SaveMoveRequest {
-    private static final String UUID_PATTERN =
-            "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$";
-
     @NotNull
-    @Pattern(regexp = UUID_PATTERN)
+    @Pattern(regexp = ValidationPattern.UUID)
     private String gameId;
 
     @NotNull
-    @Pattern(regexp = UUID_PATTERN)
+    @Pattern(regexp = ValidationPattern.UUID)
     private String playerId;
 
     @NotBlank
-    @Pattern(regexp = "[^,\\r\\n]+", message = "playername must not contain commas or line breaks")
+    @Pattern(regexp = ValidationPattern.PLAYER_NAME, message = "playername must not contain commas or line breaks")
     private String playerName;
 
     @NotNull
-    @Pattern(regexp = "[XO]")
+    @Pattern(regexp = ValidationPattern.SYMBOL)
     private String symbol;
 
     @NotNull
@@ -39,7 +37,7 @@ public class SaveMoveRequest {
     private Integer location;
 
     @NotNull
-    @Pattern(regexp = "\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}:\\d{2}")
+    @Pattern(regexp = ValidationPattern.DATE_SAVE)
     private String dateSave;
 
     public SaveMoveRequest() {

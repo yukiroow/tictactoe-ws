@@ -1,14 +1,14 @@
 package com.svi.dto.request;
 
+import com.svi.constant.ValidationPattern;
+
 import javax.json.bind.annotation.JsonbProperty;
 import javax.validation.constraints.NotBlank;
 import javax.validation.constraints.Pattern;
 
 public class CreateLobbyRequest extends ResolveLobbyRequest {
-    public static final String CODE_PATTERN = "[^,\\r\\n/]+";
-
     @NotBlank
-    @Pattern(regexp = CODE_PATTERN)
+    @Pattern(regexp = ValidationPattern.LOBBY_CODE)
     private String lobbyCode;
 
     @JsonbProperty("lobbycode")

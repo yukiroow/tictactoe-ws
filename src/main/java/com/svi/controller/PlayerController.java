@@ -1,5 +1,6 @@
 package com.svi.controller;
 
+import com.svi.constant.ValidationPattern;
 import com.svi.service.PlayerService;
 
 import javax.inject.Inject;
@@ -28,7 +29,7 @@ public class PlayerController {
     @POST
     @Path("/{playerName}/resolve")
     @Produces(MediaType.APPLICATION_JSON)
-    public Response resolvePlayer(@PathParam("playerName") @NotBlank @Pattern(regexp = "[^,\\r\\n]+") String playerName) {
+    public Response resolvePlayer(@PathParam("playerName") @NotBlank @Pattern(regexp = ValidationPattern.PLAYER_NAME) String playerName) {
         return Response.ok(playerService.resolvePlayer(playerName)).build();
     }
 
