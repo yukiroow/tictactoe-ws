@@ -17,6 +17,7 @@ public class AppConfig {
 
     private CorsConfig corsConfig;
     private RecordConfig recordConfig;
+    private ServletContext servletContext;
 
     public void init(ServletContext context) {
         if (context == null) {
@@ -25,6 +26,7 @@ public class AppConfig {
 
         corsConfig = new CorsConfig(requiredInitParameter(context, "corsAllowedOrigins"));
         recordConfig = new RecordConfig(requiredInitParameter(context, "recordsPath"));
+        servletContext = context;
 
         try {
             ensureRecordsDirectory();
@@ -33,29 +35,43 @@ public class AppConfig {
             throw new IllegalStateException(message, e);
         }
 
-        initializeFile(context, getPlayersPath(), getRecordsPath().normalize().resolveSibling("players.txt"));
-        initializeFile(context, getLobbiesPath(), null);
+        ensureTempdbFiles();
     }
 
-    private void initializeFile(ServletContext context, Path file, Path previous) {
+    public synchronized void ensureTempdbFiles() {
+        Path directory = getTempdbPath();
+        try {
+            Files.createDirectories(directory);
+            initializeFile(directory.resolve("players.txt"), getRecordsPath().normalize().resolveSibling("players.txt"));
+            initializeFile(directory.resolve("lobbies.txt"), null);
+        } catch (IOException e) {
+            throw new IllegalStateException("Could not initialize tempdb directory " + directory, e);
+        }
+    }
+
+    private void initializeFile(Path file, Path previous) throws IOException {
         if (Files.exists(file)) {
             return;
         }
-        String resource = "/WEB-INF/tempdb/" + file.getFileName();
+        Path temporary = Files.createTempFile(file.getParent(), file.getFileName().toString(), ".tmp");
         try {
-            Files.createDirectories(file.getParent());
             if (previous != null && Files.exists(previous)) {
-                Files.copy(previous, file);
-                return;
-            }
-            try (InputStream seed = context.getResourceAsStream(resource)) {
-                if (seed == null) {
-                    throw new IOException("Missing " + resource);
+                Files.copy(previous, temporary, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+            } else if (servletContext != null) {
+                String resource = "/WEB-INF/tempdb/" + file.getFileName();
+                try (InputStream seed = servletContext.getResourceAsStream(resource)) {
+                    if (seed != null) {
+                        Files.copy(seed, temporary, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+                    }
                 }
-                Files.copy(seed, file);
             }
-        } catch (IOException e) {
-            throw new IllegalStateException("Could not initialize " + file, e);
+            try {
+                Files.move(temporary, file, java.nio.file.StandardCopyOption.ATOMIC_MOVE);
+            } catch (java.nio.file.AtomicMoveNotSupportedException e) {
+                Files.move(temporary, file);
+            }
+        } finally {
+            Files.deleteIfExists(temporary);
         }
     }
 
@@ -72,11 +88,17 @@ public class AppConfig {
     }
 
     public Path getPlayersPath() {
-        return getRecordsPath().normalize().resolveSibling("tempdb").resolve("players.txt");
+        ensureTempdbFiles();
+        return getTempdbPath().resolve("players.txt");
     }
 
     public Path getLobbiesPath() {
-        return getPlayersPath().resolveSibling("lobbies.txt");
+        ensureTempdbFiles();
+        return getTempdbPath().resolve("lobbies.txt");
+    }
+
+    private Path getTempdbPath() {
+        return getRecordsPath().normalize().resolveSibling("tempdb");
     }
 
     private void ensureRecordsDirectory() throws IOException {
